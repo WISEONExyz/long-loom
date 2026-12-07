@@ -1,4 +1,4 @@
-# Kente Oracle — ship checklist
+# Long Loom — ship checklist
 
 Deadline: **15 Dec 2026, 23:59 UTC** (00:59 Lagos time on 16 Dec). Target: submit by **midday 15 Dec**.
 Dec 9–11 belong to the other deadline. Don't touch this project then.

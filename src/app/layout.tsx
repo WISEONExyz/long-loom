@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Kente Oracle",
+  title: "Long Loom",
   description: "Any Solana token, woven into a Kente cloth with a proverb that reads its holders, price and mood. Data by Coingecko API.",
 };
 

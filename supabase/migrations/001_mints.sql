@@ -1,4 +1,4 @@
-  -- Kente Oracle schema. Run in the Supabase SQL editor (or `supabase db push`).
+  -- Long Loom schema. Run in the Supabase SQL editor (or `supabase db push`).
 
   -- One sealed cloth per token per UTC day per cluster.
   -- Lifecycle: pending (slot claimed) → sent (tx sent, signature stored) → minted (confirmed).

@@ -82,6 +82,6 @@ export async function signatureExpired(createdAtIso: string): Promise<boolean> {
 export async function readRecipe(assetAddress: string): Promise<{ recipe: Recipe; owner: string; name: string }> {
   const a = await fetchAsset(umi(), publicKey(assetAddress));
   const list = a.attributes?.attributeList;
-  if (!list?.length) throw new Error("Not a Kente Oracle cloth: no recipe on-chain");
+  if (!list?.length) throw new Error("Not a Long Loom cloth: no recipe on-chain");
   return { recipe: fromAttributes(list), owner: a.owner.toString(), name: a.name };
 }

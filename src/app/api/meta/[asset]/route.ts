@@ -15,7 +15,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ asset: 
     return Response.json(
       {
         name: `${m.symbol} · ${reading.twi}`,
-        symbol: "KENTE",
+        symbol: "LOOM",
         description: `${reading.twi} — "${reading.english}". ${reading.why} Woven on ${recipe.date} from ${m.symbol} market data. Re-weave it from the on-chain recipe. Data by Coingecko API.`,
         image,
         external_url: `${siteUrl()}/oracle/${m.address}`,

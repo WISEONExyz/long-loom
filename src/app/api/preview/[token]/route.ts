@@ -5,7 +5,7 @@ import { getTokenMetrics, SOLANA_ADDRESS, type RawBundle } from "@/lib/coingecko
 import { pngResponse, svgToPng } from "@/lib/png";
 import { db } from "@/lib/supabase";
 
-// Today's cloth for any token, from live data (before sealing). Used by the Oracle page and link previews.
+// Today's cloth for any token, from live data (before sealing). Used by the reading page (/oracle/[token]) and link previews.
 // If CoinGecko is unavailable (rate limit, or the free key expiring after 31 Dec), falls back to the
 // latest stored snapshot so the demo keeps working. Sealed cloths never need CoinGecko: they re-weave from chain.
 export async function GET(_req: Request, { params }: { params: Promise<{ token: string }> }) {

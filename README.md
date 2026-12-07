@@ -1,4 +1,4 @@
-# Kente Oracle
+# Long Loom
 
 **Paste any Solana token. Get a Kente cloth and an Akan proverb that read who holds it, how it's moving, and whether a few wallets control it. Seal today's reading on Solana as a permanent, tamper-proof record.**
 

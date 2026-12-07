@@ -16,9 +16,9 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 <!-- END:nextjs-agent-upgrade -->
 
-# Kente Oracle — agent guide
+# Long Loom — agent guide
 
-You are helping a solo developer ship **Kente Oracle** for the Long Tail hackathon (CoinGecko API × Superteam, Solana), **Consumer apps** track. Hard deadline: **15 Dec 2026, 23:59 UTC** (aim to submit by midday 15 Dec). The owner also has another deadline on 11 Dec, so prefer small, finished steps over big rewrites.
+You are helping a solo developer ship **Long Loom** for the Long Tail hackathon (CoinGecko API × Superteam, Solana), **Consumer apps** track. Hard deadline: **15 Dec 2026, 23:59 UTC** (aim to submit by midday 15 Dec). The owner also has another deadline on 11 Dec, so prefer small, finished steps over big rewrites.
 
 Read `README.md` for what the product is and `CHECKLIST.md` for what's left. Tick items in `CHECKLIST.md` when you finish them.
 
@@ -84,7 +84,7 @@ Run `npx tsc --noEmit`, `npm run check:recipe` and `npm run build` after every c
 
 Follow `CHECKLIST.md`. The UI spec, agreed with the owner:
 
-1. **Shared layout**: header "Kente Oracle", footer with "Data by Coingecko API" (link to coingecko.com/api) + "Recipes live on Solana". Mobile-first; dark background (#151312) with cream text (#F2E9D6) to match the cards. Tailwind is installed.
+1. **Shared layout**: header "Long Loom", footer with "Data by Coingecko API" (link to coingecko.com/api) + "Recipes live on Solana". Mobile-first; dark background (#151312) with cream text (#F2E9D6) to match the cards. Tailwind is installed.
 2. **Home `/`**: one input "Paste a Solana token address" + **3–4 one-tap example tokens** (include one balanced token and one whale-heavy fresh pump.fun token so the contrast shows in 10 seconds). Use addresses the owner confirms are live; the 7 Dec probe found AVA `DKu9kykSfbN5LBfFXtNNDPaX35o4Fv6vJ9FKk7pZpump` (top 10 ≈ 71%) and Blip `2V1VcRwbu9qpdfApnZ8iMwX8dTjZJK8eRy55jR5Upump` (top 10 ≈ 24%).
 3. **Reading page `/oracle/[token]`**:
    - the card image from `/api/preview/[token]`

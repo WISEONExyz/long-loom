@@ -188,7 +188,7 @@ ${cloth}
 <g font-family="'DejaVu Sans', Arial, sans-serif" font-size="16" fill="${ink}">
   ${lines.map((l, i) => `<text x="32" y="${clothH + 190 + i * 24}">${esc(l)}</text>`).join("")}
   <text x="32" y="${H - 22}" font-size="13" fill="${dim}">Data by Coingecko API</text>
-  <text x="${W - 32}" y="${H - 22}" font-size="13" fill="${dim}" text-anchor="end">Kente Oracle</text>
+  <text x="${W - 32}" y="${H - 22}" font-size="13" fill="${dim}" text-anchor="end">Long Loom</text>
 </g>
 </svg>`;
 }
