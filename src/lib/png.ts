@@ -6,15 +6,16 @@ import { Resvg } from "@resvg/resvg-js";
 // Fonts are bundled in /fonts (DejaVu, free licence) because Vercel's servers have no system fonts:
 // without them resvg silently drops all text and the proverb disappears from the card.
 // next.config.ts → outputFileTracingIncludes ships this folder with the API routes.
-const FONT_DIR = path.join(process.cwd(), "fonts");
+// turbopackIgnore: without it, these dynamic paths make Turbopack trace (and deploy) the whole project.
+const FONT_DIR = path.join(/*turbopackIgnore: true*/ process.cwd(), "fonts");
 const FONT_FILES = ["DejaVuSans.ttf", "DejaVuSerif.ttf", "DejaVuSerif-Bold.ttf", "DejaVuSerif-Italic.ttf"].map((f) =>
-  path.join(FONT_DIR, f),
+  path.join(/*turbopackIgnore: true*/ FONT_DIR, f),
 );
 let checked = false;
 
 export function svgToPng(svg: string, width = 600): Uint8Array {
   if (!checked) {
-    FONT_FILES.forEach((f) => readFileSync(f)); // fail loudly if fonts weren't deployed
+    FONT_FILES.forEach((f) => readFileSync(/*turbopackIgnore: true*/ f)); // fail loudly if fonts weren't deployed
     checked = true;
   }
   return new Resvg(svg, {
