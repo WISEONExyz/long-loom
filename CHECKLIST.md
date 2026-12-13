@@ -44,9 +44,9 @@ Judged on: usefulness · CoinGecko data at work · execution (runs from the READ
 - [x] Seal sheet/card (try once with a real wallet in the browser): caller + post link (validated), **Sign with your wallet**, weaving loader, stamp; already sealed → receipt
 - [x] `/cloth/[asset]` receipt: then vs now, signature verified, source, **Sign as witness** (`/api/witness`)
 - [ ] `/caller/[handle]` + ~~`/account`~~ + ~~`/receipts`~~ (done 13 Dec: Sealed by me, Witnessed by me, Callers, wallet; Seeker badge still to do)
-- [ ] `/watch`: rules + switches, watcher cookie; **browser alerts** (service worker + Web Push) and **Telegram connect** (`/start <linkToken>`)
-- [ ] `/api/cron/watch` + external scheduler every 15 min; one real browser alert and one Telegram alert arrive
-- [ ] Telegram bot also replies in groups to addresses + `/check` (card image, verdict, link)
+- [x] `/watch`: rules + switches, watcher cookie; **browser alerts** (service worker + Web Push) and **Telegram connect** (`/start <linkToken>`)
+- [ ] `/api/cron/watch` (built + run once 13 Dec) + external scheduler every 15 min (needs the deploy); one real browser alert and one Telegram alert arrive
+- [ ] (built, needs token + webhook) Telegram bot also replies in groups to addresses + `/check` (card image, verdict, link)
 - [ ] Send the link to 20–50 people (Superteam Nigeria, classmates); fix the top 2 confusions
 
 ## Dec 14 — mobile extras, polish, demo

@@ -60,6 +60,8 @@ export interface Risk {
   safeSizeUsd: number | null;
   pulse: { holders: number; volume24hUsd: number; holderTrend7dPct: number | null; poolAgeHours: number | null };
   trading: { trades: number; uniqueWallets: number; top4SharePct: number; sellSharePct: number } | null;
+  /** sells as % of the last hour's USD volume; null when there wasn't enough trading to tell */
+  lastHourSellPct: number | null;
 }
 
 const HOUR = 3_600_000;
@@ -127,11 +129,13 @@ export function assess(input: RiskInput): Risk {
     m.devPct == null ? "Developer's share: not enough data" : `The developer holds ${pct(m.devPct)}`);
 
   // Sell pressure: last hour of the top pool's trades
+  let lastHourSellPct: number | null = null;
   const lastHour = trades?.filter((t) => now.getTime() - Date.parse(t.at) <= HOUR) ?? null;
   const hourUsd = lastHour?.reduce((s, t) => s + t.usd, 0) ?? 0;
   if (!lastHour || lastHour.length < 5 || hourUsd < MIN_HOUR_USD) add("sell_pressure", "unknown", "Selling in the last hour: not enough trading to tell");
   else {
     const sellPct = (lastHour.filter((t) => t.kind === "sell").reduce((s, t) => s + t.usd, 0) / hourUsd) * 100;
+    lastHourSellPct = sellPct;
     add("sell_pressure", sellPct >= 80 ? "fail" : sellPct >= 65 ? "warn" : "pass", `Sells were ${pct(sellPct)} of the last hour's trading (${usd(hourUsd)})`);
   }
 
@@ -159,6 +163,7 @@ export function assess(input: RiskInput): Risk {
     safeSizeUsd: safeSize(poolUsd),
     pulse: { holders: m.holders, volume24hUsd: m.volume24hUsd, holderTrend7dPct: m.holderTrend7dPct, poolAgeHours },
     trading: trading(trades),
+    lastHourSellPct,
   };
 }
 
