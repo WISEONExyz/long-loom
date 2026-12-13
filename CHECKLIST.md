@@ -60,7 +60,7 @@ Judged on: usefulness · CoinGecko data at work · execution (runs from the READ
 - [ ] Every page checked at 390 px and 1440 px; keyboard and screen reader basics
 - [ ] Seal 5–10 real calls (with callers + links) and add a few witnesses so receipts have content
 - [x] **"How did past verdicts age?"** strip on the Reading page + `/api/track-record` (from sealed receipts: then vs now per verdict level; small sample shown honestly)
-- [x] README (rewritten 13 Dec; clean-clone test still to do): what it is, live URL, bot link, setup, **How Coingecko API is used**, **How Solana is used** (wallet-signed seals, Metaplex Core, on-chain recipe, devnet, SGT), tested wallets, built from 7 Dec; test from a clean clone
+- [x] README (rewritten + clean-clone tested 13 Dec): what it is, live URL, bot link, setup, **How Coingecko API is used**, **How Solana is used** (wallet-signed seals, Metaplex Core, on-chain recipe, devnet, SGT), tested wallets, built from 7 Dec; test from a clean clone
 - [ ] **Demo video under 3 minutes**, public link:
   1. Group chat: an address is dropped → the bot replies "High risk" / or share it to Long Loom on a phone (25s)
   2. Verdict: top 10 hold 70.6%, 6× the pool, authorities, sells, safe size; the cloth explained (40s)
@@ -71,7 +71,7 @@ Judged on: usefulness · CoinGecko data at work · execution (runs from the READ
 
 ## Dec 15 — submit (buffer day, no new features)
 
-- [ ] Fresh clone → README → works
+- [x] Fresh clone → README → works (13 Dec: install, tests, build, every page + API, verify:seal)
 - [ ] `git log -p | grep -iE "CG-|secret|PRIVATE|bot[0-9]+:"` finds nothing; view-source of the live site shows no keys (if one leaked: rotate it)
 - [ ] Every data screen, card, alert and bot reply shows "Data by Coingecko API"
 - [ ] Post on X tagging **@coingecko_api** and **@superteam** with the video + link

@@ -107,7 +107,7 @@ cp .env.example .env.local     # fill it in; never commit .env.local
 
 1. **Database:** in Supabase → SQL editor, run `supabase/migrations/001_mints.sql`, then `002_web.sql` (RLS on, service role only).
 2. **Sponsor wallet:** fund it at <https://faucet.solana.com> (devnet).
-3. `npm run dev` → <http://localhost:3000>. Paste a token address.
+3. `npm run dev` → <http://localhost:3000>. Paste a token address. (For a production run: `npm run build && npm start`.)
 4. **Optional, alerts:** call `GET /api/cron/watch` with `Authorization: Bearer $CRON_SECRET` every 15 minutes (cron-job.org or Supabase `pg_cron`). For Telegram, point the bot at the app once it has a public https URL:
    `https://api.telegram.org/bot<TOKEN>/setWebhook?url=<SITE_URL>/api/telegram&secret_token=<TELEGRAM_WEBHOOK_SECRET>`
 
@@ -121,7 +121,7 @@ cp .env.example .env.local     # fill it in; never commit .env.local
 | `npm run test:mint` | mints one cloth on devnet, reads it back from Solana, re-weaves, compares |
 | `npm run test:seal` | with `npm run dev` running: signs a seal with a throwaway key, checks a wrong signature is refused, mints, refuses a replay, verifies on-chain |
 | `npm run verify:seal <asset>` | verifies any receipt's signature from chain data |
-| `npx tsc --noEmit && npm run build` | types and production build |
+| `npm run typecheck && npm run build` | types (generates Next's route types first) and production build |
 
 ## API
 
