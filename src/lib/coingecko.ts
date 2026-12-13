@@ -1,4 +1,5 @@
 import "server-only";
+import { SOLANA_ADDRESS } from "./address";
 import { createHash } from "node:crypto";
 import { toMetrics, type RawHoldersChart, type RawInfo, type RawOhlcv, type RawToken, type RawTopHolders } from "./cloth/metrics";
 import type { TokenMetrics } from "./cloth/types";
@@ -7,7 +8,7 @@ import type { TokenMetrics } from "./cloth/types";
 const BASE = "https://pro-api.coingecko.com/api/v3";
 const NET = "solana";
 
-export const SOLANA_ADDRESS = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+export { SOLANA_ADDRESS };
 
 export type RawBundle = { token: RawToken; info: RawInfo; top: RawTopHolders; chart: RawHoldersChart; hourly: RawOhlcv };
 export interface Source { fetchedAt: string; hash: string; raw: RawBundle }

@@ -30,6 +30,8 @@ export interface Reading {
   english: string;
   /** one plain sentence saying which number produced this reading */
   why: string;
+  /** one plain line about ownership (verdictFor), English only */
+  verdict: string;
 }
 
 export interface ClothSpec {

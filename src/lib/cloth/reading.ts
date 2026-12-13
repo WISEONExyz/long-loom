@@ -16,8 +16,27 @@ const R = {
 
 const pct = (n: number) => `${n.toFixed(n >= 10 ? 0 : 1)}%`;
 
+/**
+ * One plain line about ownership, from the same numbers as the cloth. English only, no Twi.
+ * Thresholds match spec.ts: 60% → one oversized strip, 30% → uneven strips, dev > 5% → black thread,
+ * holders −2% in 7 days → frayed edge.
+ */
+export function verdictFor(m: TokenMetrics): string {
+  const trend = m.holderTrend7dPct;
+  if (m.top10ExLpPct >= 60) return "Concentrated ownership. Be careful.";
+  if ((m.devPct ?? 0) > 5) return "The developer still holds a large share. Be careful.";
+  if (m.top10ExLpPct >= 30) return "Fairly concentrated. Watch the biggest wallets.";
+  if (trend != null && trend <= -2) return "Widely held, but holders are leaving.";
+  if (trend != null && trend > 0) return "Widely held and growing.";
+  return "Widely held.";
+}
+
 /** First matching rule wins. Concentration is checked first: it's the most important warning. */
 export function readToken(m: TokenMetrics): Reading {
+  return { ...proverbFor(m), verdict: verdictFor(m) };
+}
+
+function proverbFor(m: TokenMetrics): Omit<Reading, "verdict"> {
   const turnover = m.liquidityUsd > 0 ? m.volume24hUsd / m.liquidityUsd : 0;
 
   if (m.top10ExLpPct >= 60)
