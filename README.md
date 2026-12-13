@@ -1,3 +1,5 @@
+<img src="public/brand/logo.svg" alt="Long Loom" height="56" />
+
 # Long Loom
 
 **Check before you ape, and keep receipts.** Someone drops a Solana contract address in a group chat. Paste it (or share it, scan it, or send it to the bot) and Long Loom gives you a plain verdict: who holds it, what happens if they sell, whether the creator can still print or freeze, and whether people are selling right now. Watch it for changes, and **seal** today's reading on Solana with your wallet so the shill becomes a permanent receipt.

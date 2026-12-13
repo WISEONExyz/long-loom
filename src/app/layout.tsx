@@ -17,7 +17,6 @@ export const metadata: Metadata = {
     "Paste a Solana token. Get a plain verdict — who holds it, what happens if they sell, what the creator can still do — woven into a Kente cloth you can seal on Solana. Data by Coingecko API.",
   applicationName: "Long Loom",
   appleWebApp: { capable: true, title: "Long Loom", statusBarStyle: "default" },
-  icons: { apple: "/apple-touch-icon.png" },
   formatDetection: { telephone: false },
 };
 

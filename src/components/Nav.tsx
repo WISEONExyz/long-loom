@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
-import { IconBell, IconCheck, IconMe, IconPaste, IconReceipt, Logo } from "./icons";
+import { IconBell, IconCheck, IconMe, IconPaste, IconReceipt } from "./icons";
 import { openPalette } from "./PastePalette";
 import { WalletButton } from "./WalletButton";
 
@@ -20,7 +20,7 @@ export function TopBar() {
     <>
       <header className="dnav">
         <nav aria-label="Main">
-          <Link className="brand" href="/"><Logo />Long Loom</Link>
+          <Link className="brand" href="/" aria-label="Long Loom, home">{/* eslint-disable-next-line @next/next/no-img-element -- SVG wordmark */}<img src="/brand/logo.svg" alt="Long Loom" height={36} width={170} /></Link>
           <div style={{ display: "flex", gap: 4, flex: 1 }}>
             <Suspense fallback={<TopLinks path="" />}><TopLinksLive /></Suspense>
           </div>
@@ -33,7 +33,7 @@ export function TopBar() {
       </header>
       <div className="mtop" style={{ position: "sticky", top: 0, zIndex: 20 }}>
         <div style={{ background: "rgba(255,245,225,.92)", backdropFilter: "blur(14px)", borderBottom: "1px solid rgba(94,48,35,.14)", padding: "0 16px", minHeight: 56, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-          <Link className="brand" href="/" style={{ fontSize: 20 }}><Logo />Long Loom</Link>
+          <Link className="brand" href="/" aria-label="Long Loom, home">{/* eslint-disable-next-line @next/next/no-img-element -- SVG wordmark */}<img src="/brand/logo.svg" alt="Long Loom" height={30} width={141} /></Link>
           <WalletButton compact />
         </div>
       </div>

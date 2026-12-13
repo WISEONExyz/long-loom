@@ -1,19 +1,20 @@
 import type { MetadataRoute } from "next";
 
-// Installable web app. share_target lets Android put Long Loom in the share sheet:
-// share a message with a contract address from Telegram/X → /share → the verdict.
+// Installable web app (icons from the Long Loom icon set: see ICONS-README.md).
+// share_target lets Android put Long Loom in the share sheet: share a message with a contract address
+// from Telegram/X → /share → the verdict.
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "Long Loom — check before you ape",
+    name: "Long Loom",
     short_name: "Long Loom",
-    description: "Paste a Solana token and get a plain verdict. Watch it, and seal today's reading as a receipt. Data by Coingecko API.",
+    description: "Check a Solana token before the group chat does. Data by Coingecko API.",
     start_url: "/",
     scope: "/",
     display: "standalone",
     orientation: "portrait",
     background_color: "#FFF5E1",
-    theme_color: "#FFF5E1",
+    theme_color: "#2B1A12",
     categories: ["finance", "utilities"],
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
