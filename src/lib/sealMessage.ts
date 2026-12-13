@@ -35,7 +35,7 @@ export function sealMessage(f: SealFields): string {
   ].join("\n");
 }
 
-export const witnessMessage = (asset: string, nonce: string) => `Long Loom witness\nasset: ${asset}\nnonce: ${nonce}`;
+export { witnessMessage } from "./messages";
 
 /** ed25519 check of a wallet's signMessage output. Signature and key are base58. */
 export function verifySignature(message: string, signatureB58: string, walletB58: string): boolean {

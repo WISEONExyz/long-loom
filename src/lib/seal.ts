@@ -265,3 +265,11 @@ export async function submitSeal(claimId: string, signature: string): Promise<Se
     return { state: "in_progress" };
   }
 }
+
+/** The database side of a receipt (verdict at sealing time, when). null for assets we didn't seal. */
+export async function receiptInfo(asset: string): Promise<{ verdict: string | null; sealedAt: string; token: string } | null> {
+  const r = await db().from("mints").select("verdict, sent_at, created_at, token").eq("asset", asset).maybeSingle();
+  if (r.error) throw new Error(`Supabase read receipt failed: ${r.error.message}`);
+  if (!r.data) return null;
+  return { verdict: r.data.verdict ?? null, sealedAt: r.data.sent_at ?? r.data.created_at, token: r.data.token };
+}
