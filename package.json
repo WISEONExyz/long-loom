@@ -9,7 +9,8 @@
     "lint": "eslint",
     "test:mint": "tsx --conditions=react-server --env-file=.env.local scripts/test-mint.ts",
     "samples": "tsx scripts/render-samples.ts",
-    "check:recipe": "tsx scripts/check-recipe.ts"
+    "check:recipe": "tsx scripts/check-recipe.ts",
+    "test:risk": "tsx scripts/check-risk.ts"
   },
   "dependencies": {
     "@metaplex-foundation/mpl-core": "^1.10.0",

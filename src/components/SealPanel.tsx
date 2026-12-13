@@ -66,26 +66,26 @@ export function SealPanel({ token, symbol, initial }: { token: string; symbol: s
   }
 
   if (!state) {
-    return <Box><p className="text-dim">Checking today&apos;s seal…</p></Box>;
+    return <Box><p className="muted loading">Checking today&apos;s seal…</p></Box>;
   }
 
   if (state.state === "sealed") {
     return (
       <Box>
-        <p className="font-semibold text-gold">Sealed today at {utcTime(state.sealedAt)} UTC</p>
-        <p className="text-sm text-dim">
+        <p className="row" style={{ gap: 10 }}><span className="pill lo stamp">✓ Sealed</span><strong>today at {utcTime(state.sealedAt)} UTC</strong></p>
+        <p className="hint">
           Today&apos;s reading of {symbol} is recorded on Solana. Its recipe is stored on-chain and can never be changed.
           {state.owner && <> Held by wallet {short(state.owner)}.</>}
         </p>
-        <Link href={`/cloth/${state.asset}`} className="block w-40 overflow-hidden rounded border border-line hover:border-gold">
-          <Image src={`/api/cloth/${state.asset}`} alt={`The sealed cloth for ${symbol}`} width={600} height={1000} unoptimized className="h-auto w-full" />
+        <Link href={`/cloth/${state.asset}`} style={{ display: "block", width: 140, borderRadius: 12, overflow: "hidden" }}>
+          <Image src={`/api/cloth/${state.asset}`} alt={`The sealed cloth for ${symbol}`} width={600} height={1000} unoptimized style={{ width: "100%", height: "auto" }} />
         </Link>
-        <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-          <a href={state.explorer} target="_blank" rel="noopener noreferrer" className="text-gold underline underline-offset-4">
+        <div className="row" style={{ gap: 10 }}>
+          <a href={state.explorer} target="_blank" rel="noopener noreferrer" className="btn line small">
             Verify on Solana
           </a>
-          <Link href={`/cloth/${state.asset}`} className="underline underline-offset-4 hover:text-gold">
-            See the record
+          <Link href={`/cloth/${state.asset}`} className="btn ink small">
+            See the receipt
           </Link>
         </div>
       </Box>
@@ -95,8 +95,8 @@ export function SealPanel({ token, symbol, initial }: { token: string; symbol: s
   if (state.state === "in_progress" || sending) {
     return (
       <Box>
-        <p className="font-semibold" aria-live="polite">Sealing…</p>
-        <p className="text-sm text-dim">Writing today&apos;s reading to Solana. This usually takes a few seconds.</p>
+        <p className="h3 loading" aria-live="polite">Sealing…</p>
+        <p className="hint">Writing today&apos;s reading to Solana. This usually takes a few seconds.</p>
       </Box>
     );
   }
@@ -106,16 +106,16 @@ export function SealPanel({ token, symbol, initial }: { token: string; symbol: s
       <button
         type="button"
         onClick={seal}
-        className="w-full rounded-md bg-gold px-5 py-3 font-semibold text-ground hover:brightness-110 sm:w-auto"
+        className="btn gold"
       >
         Seal today&apos;s reading — free
       </button>
-      <p className="text-sm text-dim">
+      <p className="hint">
         One seal per token per day, for everyone. It records today&apos;s numbers on Solana for good. We pay the fee.
       </p>
-      <details className="text-sm">
-        <summary className="cursor-pointer text-dim hover:text-cream">Send it to my wallet (optional)</summary>
-        <label htmlFor="owner" className="mt-2 block text-dim">Your Solana wallet address</label>
+      <details style={{ fontSize: 14 }}>
+        <summary style={{ cursor: "pointer", minHeight: 44, display: "flex", alignItems: "center" }}>Send it to my wallet (optional)</summary>
+        <label htmlFor="owner" style={{ display: "block", marginTop: 4, fontWeight: 600 }}>Your Solana wallet address</label>
         <input
           id="owner"
           value={owner}
@@ -123,14 +123,14 @@ export function SealPanel({ token, symbol, initial }: { token: string; symbol: s
           placeholder="Leave empty to keep it with Long Loom"
           autoComplete="off"
           spellCheck={false}
-          className="mt-1 w-full rounded-md border border-line bg-ground px-3 py-2 font-mono text-xs text-cream placeholder:text-dim/60"
+          className="input mono" style={{ marginTop: 6 }}
         />
       </details>
-      {error && <p role="alert" className="text-sm text-[#e8857e]">{error}</p>}
+      {error && <p role="alert" className="err">{error}</p>}
     </Box>
   );
 }
 
 function Box({ children }: { children: React.ReactNode }) {
-  return <div className="flex flex-col gap-3 rounded-lg border border-line bg-panel p-4">{children}</div>;
+  return <section aria-label="Seal" className="stack"><h2 className="h3">Seal today&apos;s reading</h2>{children}<p className="hint">Solana devnet · a seal records what the data said, not an endorsement.</p></section>;
 }

@@ -1,46 +1,103 @@
 import Link from "next/link";
-import { AddressForm } from "@/components/AddressForm";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { CheckForm } from "@/components/CheckForm";
+import { LevelPill } from "@/components/risk-ui";
+import { todaysCheck } from "@/lib/check";
+import { PROVERBS } from "@/lib/cloth/reading";
 
-// One-tap examples. AVA (whale-heavy) and Blip (widely held) show the contrast. Checked live 9 Dec.
-// Hints describe ownership, which changes: re-check them before the demo.
+// One-tap examples, shown with today's live verdict. AVA (a few wallets hold most) and Blip (widely held) contrast.
 const EXAMPLES = [
-  { symbol: "AVA", address: "DKu9kykSfbN5LBfFXtNNDPaX35o4Fv6vJ9FKk7pZpump", hint: "A few wallets hold most of it" },
-  { symbol: "Blip", address: "2V1VcRwbu9qpdfApnZ8iMwX8dTjZJK8eRy55jR5Upump", hint: "Widely held" },
-  { symbol: "QBTC", address: "6XEE4YaxNArfMdh9KMqen9UgpwuMSCydY2mB5o31pump", hint: "A pump.fun token" },
-  { symbol: "QI", address: "8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ", hint: "Another Solana token" },
+  { symbol: "AVA", address: "DKu9kykSfbN5LBfFXtNNDPaX35o4Fv6vJ9FKk7pZpump" },
+  { symbol: "Blip", address: "2V1VcRwbu9qpdfApnZ8iMwX8dTjZJK8eRy55jR5Upump" },
+  { symbol: "QI", address: "8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ" },
 ];
+
+const STEPS = [
+  { n: 1, title: "Check", body: "Paste or share an address. Get a plain verdict: who holds it, what happens if they sell, what the creator can still do." },
+  { n: 2, title: "Watch", body: "Pick rules. Long Loom checks every 15 minutes and pings your browser or Telegram when something changes." },
+  { n: 3, title: "Seal", body: "Sign with your wallet to keep today's reading on Solana, with who called it. Others can sign as witnesses." },
+];
+
+const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-6)}`;
 
 export default function Home() {
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-10 py-4 sm:py-10">
-      <section className="flex flex-col gap-4">
-        <h1 className="font-serif text-3xl leading-tight sm:text-4xl">
-          Paste any Solana token. Get a Kente cloth that shows who holds it.
-        </h1>
-        <p className="text-dim">
-          Every strip, colour and thread comes from a number: holders, price, trading, and how much the biggest
-          wallets own. An Akan proverb sums it up. Seal today&apos;s reading on Solana as a permanent record.
-        </p>
+    <div className="stack" style={{ gap: 32, position: "relative" }}>
+      <div className="blobs" aria-hidden="true">
+        <span className="blob" style={{ width: 360, height: 360, background: "#FFE46D", top: -80, left: -60 }} />
+        <span className="blob" style={{ width: 300, height: 300, background: "#F27F01", top: 40, right: 40, animationDelay: "-6s", opacity: 0.25 }} />
+        <span className="blob" style={{ width: 260, height: 260, background: "#1D7A3E", top: 260, left: "40%", animationDelay: "-11s", opacity: 0.15 }} />
+      </div>
+
+      <section className="grid" style={{ alignItems: "center", position: "relative" }}>
+        <div className="c7 in">
+          <p className="lbl">Before you ape</p>
+          <h1 className="disp h1" style={{ marginTop: 10 }}>Check a token before the group chat does.</h1>
+          <p className="muted" style={{ marginTop: 14, fontSize: 18, maxWidth: 560 }}>
+            Paste an address. Long Loom tells you who holds it, what happens if they sell, and weaves it into a Kente
+            cloth you can share or seal.
+          </p>
+        </div>
+        <div className="c5">
+          <div className="card in"><CheckForm /></div>
+        </div>
       </section>
 
-      <AddressForm />
-
-      <section className="flex flex-col gap-3">
-        <h2 className="text-sm text-dim">Or try one</h2>
-        <ul className="grid gap-2 sm:grid-cols-2">
-          {EXAMPLES.map((t) => (
-            <li key={t.address}>
-              <Link
-                href={`/oracle/${t.address}`}
-                className="flex flex-col rounded-md border border-line bg-panel px-4 py-3 hover:border-gold"
-              >
-                <span className="font-semibold">{t.symbol}</span>
-                <span className="text-sm text-dim">{t.hint}</span>
-              </Link>
-            </li>
+      <div className="marquee" aria-hidden="true">
+        <div>
+          {[...PROVERBS, ...PROVERBS].map((p, i) => (
+            <span key={i}>{p.twi} <span style={{ fontWeight: 400 }}>· {p.english}</span></span>
           ))}
-        </ul>
+        </div>
+      </div>
+
+      <section className="stack" aria-labelledby="ex">
+        <div className="row between"><h2 id="ex" className="h3">Try one</h2><span className="hint">Today&apos;s live verdicts</span></div>
+        <div className="grid">
+          {EXAMPLES.map((t) => (
+            <div key={t.address} className="c4">
+              <Suspense fallback={<ExampleCard symbol={t.symbol} address={t.address} />}>
+                <LiveExample symbol={t.symbol} address={t.address} />
+              </Suspense>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="grid" aria-label="How it works">
+        {STEPS.map((s) => (
+          <div key={s.n} className="card c4 in">
+            <span className="num" style={{ color: "#B35A00" }}>{s.n}</span>
+            <h3 className="h3" style={{ marginTop: 8 }}>{s.title}</h3>
+            <p className="muted" style={{ marginTop: 6, fontSize: 15 }}>{s.body}</p>
+          </div>
+        ))}
       </section>
     </div>
+  );
+}
+
+async function LiveExample({ symbol, address }: { symbol: string; address: string }) {
+  await connection();
+  const c = await todaysCheck(address).catch(() => null);
+  if (!c) return <ExampleCard symbol={symbol} address={address} reason="Verdict unavailable right now" />;
+  return <ExampleCard symbol={c.metrics.symbol || symbol} address={address} level={c.risk.verdict.level} reason={c.risk.verdict.headline} />;
+}
+
+function ExampleCard({ symbol, address, level, reason }: { symbol: string; address: string; level?: Parameters<typeof LevelPill>[0]["level"]; reason?: string }) {
+  return (
+    <Link className="card in" href={`/oracle/${address}`} style={{ display: "flex", gap: 16, alignItems: "center", textDecoration: "none", color: "#2B1A12", padding: 16 }}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- generated PNG thumbnail */}
+      <img className="thumb" src={`/api/preview/${address}`} alt="" width={72} height={72} loading="lazy" />
+      <div style={{ minWidth: 0, flex: 1 }}>
+        <div className="row between" style={{ gap: 8 }}>
+          <span className="h3">{symbol}</span>
+          {level ? <LevelPill level={level} /> : <span className="pill un loading">Checking…</span>}
+        </div>
+        <p className="mono muted" style={{ marginTop: 2 }}>{short(address)}</p>
+        <p style={{ fontSize: 14, marginTop: 4 }}>{reason ?? "Reading today's data…"}</p>
+      </div>
+    </Link>
   );
 }

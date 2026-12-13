@@ -23,17 +23,17 @@ Judged on: usefulness · CoinGecko data at work · execution (runs from the READ
 - [ ] ⏱ `npx web-push generate-vapid-keys` → `VAPID_PRIVATE_KEY` (server) + `NEXT_PUBLIC_VAPID_PUBLIC_KEY`
 - [x] `npm run test:mint` passes on devnet; ~0.0036 SOL per seal with provenance
 - [ ] Deployed on Vercel with env vars; `/api/preview/<token>` shows proverb text
-- [ ] **Probe** (paste results to Claude): top pool + creation time (`?include=top_pools`); recent trades (buy/sell, USD size, wallet); on-chain search by name for copycats
+- [x] **Probe** (13 Dec: all work — authorities are in CoinGecko `/info`, top holders carry address + USD value, trades give kind/USD/wallet/time, `/search/pools` finds copycats): top pool + creation time (`?include=top_pools`); recent trades (buy/sell, USD size, wallet); on-chain search by name for copycats
 
 ## Dec 12 — the reading (biggest impact)
 
-- [ ] `src/lib/rpc.ts`: authorities + Token-2022 extensions (mainnet)
-- [ ] `src/lib/risk.ts` + test with AVA numbers; `GET /api/reading/[token]`
-- [ ] Layout: desktop top bar (Check · Watch · Receipts · Account, ⌘K, wallet) and phone bottom tabs; "Data by Coingecko API" footer; tokens + fonts
-- [ ] `/oracle/[token]` desktop bento + phone verdict (3, 3b): verdict, cloth, if they sell, red flags (authorities, concentration, sells, pool age, turnover), safe size, still alive?, who's trading? ("coming soon" until wired), legend; OG image
-- [ ] Ways in: paste/search (addresses, `solana:` URIs, pump.fun/DexScreener/Solscan links), paste-from-clipboard button, ⌘K palette (desktop)
-- [ ] Home `/` (desktop + phone welcome); example tokens still live
-- [ ] Motion + vibration, all off under reduced motion
+- [x] `src/lib/rpc.ts`: authorities + Token-2022 extensions (mainnet; public RPC until `SOLANA_MAINNET_RPC_URL` is set)
+- [x] `src/lib/risk.ts` + test with AVA numbers (`npm run test:risk`); `GET /api/reading/[token]`
+- [x] Layout (wallet button comes with the wallet adapter): desktop top bar (Check · Watch · Receipts · Account, ⌘K, wallet) and phone bottom tabs; "Data by Coingecko API" footer; tokens + fonts
+- [x] `/oracle/[token]` (copycats banner + track record later) desktop bento + phone verdict (3, 3b): verdict, cloth, if they sell, red flags (authorities, concentration, sells, pool age, turnover), safe size, still alive?, who's trading? ("coming soon" until wired), legend; OG image
+- [x] Ways in (name search → copycats later; DexScreener pool links resolve to the token): paste/search (addresses, `solana:` URIs, pump.fun/DexScreener/Solscan links), paste-from-clipboard button, ⌘K palette (desktop)
+- [x] Home `/` (desktop + phone welcome); example tokens show today's live verdict (bot section once the bot exists)
+- [x] Motion + vibration, all off under reduced motion
 - [ ] Twi speaker has checked every name/meaning in `reading.ts`
 
 ## Dec 13 — seal, receipts, watch
@@ -53,7 +53,7 @@ Judged on: usefulness · CoinGecko data at work · execution (runs from the READ
 
 - [ ] PWA: manifest, icons, install prompt on mobile, **share target `/share`** (test on Android: Telegram → Share → Long Loom)
 - [ ] `/scan` (mobile only): BarcodeDetector / `@zxing/browser`; hidden on desktop
-- [ ] If the probe passed: who's trading + sell pressure; copycats page + banner
+- [ ] If the probe passed: ~~who's trading + sell pressure~~ (done 13 Dec); copycats page + banner
 - [ ] Seeker Genesis Token badge (SIWS + `/api/sgt/verify`) — bonus
 - [ ] Abuse guards (AGENTS.md → Abuse cases): "we can't see linked wallets" line + timestamps on cards, receipts lead with now, "not an endorsement", signing explainer, per-wallet + per-chat limits
 - [ ] Bad input handled kindly: no address in shared text, unknown token, USDC/SOL, wallet declined, offline

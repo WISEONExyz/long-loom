@@ -46,3 +46,53 @@ export async function getTokenMetrics(address: string): Promise<{ metrics: Token
   const source = await fetchRaw(address);
   return { metrics: toMetrics(address, source.raw), source };
 }
+
+// ---- Market: the top pool and its recent trades (for the verdict, not the cloth) ----
+
+interface RawPool { attributes?: { address?: string; pool_created_at?: string | null; reserve_in_usd?: string | null } }
+interface RawTrade { attributes?: { kind?: string; volume_in_usd?: string; tx_from_address?: string; block_timestamp?: string; is_anomalous?: boolean } }
+
+export interface Market {
+  pool: { address: string; createdAt: string | null; reserveUsd: number | null } | null;
+  trades: { kind: "buy" | "sell"; usd: number; wallet: string; at: string }[] | null;
+}
+
+/** Deepest pool of the token and its last trades (CoinGecko returns up to 300 from the last 24h). Never throws. */
+export async function fetchMarket(address: string): Promise<Market> {
+  if (!SOLANA_ADDRESS.test(address)) return { pool: null, trades: null };
+  let pool: Market["pool"] = null;
+  try {
+    const pools = await cg<{ data?: RawPool[] }>(`/onchain/networks/${NET}/tokens/${address}/pools?page=1`, 300);
+    const best = (pools.data ?? [])
+      .map((p) => p.attributes ?? {})
+      .filter((a) => a.address)
+      .sort((a, b) => (parseFloat(b.reserve_in_usd ?? "0") || 0) - (parseFloat(a.reserve_in_usd ?? "0") || 0))[0];
+    if (best) pool = { address: best.address!, createdAt: best.pool_created_at ?? null, reserveUsd: parseFloat(best.reserve_in_usd ?? "") || null };
+  } catch (e) {
+    console.error("pools failed", address, (e as Error).message);
+  }
+  if (!pool) return { pool, trades: null };
+  try {
+    const res = await cg<{ data?: RawTrade[] }>(`/onchain/networks/${NET}/pools/${pool.address}/trades`, 120);
+    const trades = (res.data ?? [])
+      .map((t) => t.attributes ?? {})
+      .filter((a) => !a.is_anomalous && (a.kind === "buy" || a.kind === "sell") && a.tx_from_address && a.block_timestamp)
+      .map((a) => ({ kind: a.kind as "buy" | "sell", usd: parseFloat(a.volume_in_usd ?? "0") || 0, wallet: a.tx_from_address!, at: a.block_timestamp! }));
+    return { pool, trades };
+  } catch (e) {
+    console.error("trades failed", address, (e as Error).message);
+    return { pool, trades: null };
+  }
+}
+
+/** A DexScreener link carries a pool address: find the token it trades. null if it isn't a pool. */
+export async function poolToken(address: string): Promise<string | null> {
+  if (!SOLANA_ADDRESS.test(address)) return null;
+  try {
+    const r = await cg<{ data?: { relationships?: { base_token?: { data?: { id?: string } } } } }>(`/onchain/networks/${NET}/pools/${address}`, 3600);
+    const id = r.data?.relationships?.base_token?.data?.id?.replace(/^solana_/, "");
+    return id && SOLANA_ADDRESS.test(id) && id !== address ? id : null;
+  } catch {
+    return null;
+  }
+}

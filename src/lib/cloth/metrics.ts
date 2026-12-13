@@ -2,8 +2,8 @@ import type { TokenMetrics } from "./types";
 
 // Raw response shapes (only the fields we use), confirmed by the 7 Dec probe.
 export interface RawToken { data?: { attributes?: { symbol?: string; name?: string; price_usd?: string; volume_usd?: { h24?: string }; total_reserve_in_usd?: string } } }
-export interface RawInfo { data?: { attributes?: { holders?: { count?: number; distribution_percentage?: { top_10?: string | number } }; developer_holding_percentage?: string | number | null } } }
-export interface RawTopHolders { data?: { attributes?: { holders?: { rank: number; label: string | null; percentage: string }[] } } }
+export interface RawInfo { data?: { attributes?: { holders?: { count?: number; distribution_percentage?: { top_10?: string | number } }; developer_holding_percentage?: string | number | null; mint_authority?: string | null; freeze_authority?: string | null } } }
+export interface RawTopHolders { data?: { attributes?: { holders?: { rank: number; address?: string; label: string | null; percentage: string; value?: string | null }[] } } }
 export interface RawHoldersChart { data?: { attributes?: { token_holders_list?: [string | number, number][] } } }
 export interface RawOhlcv { data?: { attributes?: { ohlcv_list?: [number, number, number, number, number, number][] } } }
 

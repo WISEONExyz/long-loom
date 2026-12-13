@@ -23,12 +23,14 @@ export async function todaysReading(token: string) {
   const date = utcDay();
   let metrics: TokenMetrics;
   let fetchedAt: string | null = null;
+  let raw: RawBundle;
   let stale = false;
 
   try {
     const live = await getTokenMetrics(token);
     metrics = freeze(live.metrics, date, live.source).metrics;
     fetchedAt = live.source.fetchedAt;
+    raw = live.source.raw;
   } catch (e) {
     const message = (e as Error).message;
     const snapshot = await latestSnapshot(token);
@@ -39,10 +41,11 @@ export async function todaysReading(token: string) {
     }
     metrics = freeze(toMetrics(token, snapshot.raw), date).metrics;
     fetchedAt = snapshot.fetchedAt;
+    raw = snapshot.raw;
     stale = true;
   }
 
-  return { date, metrics, fetchedAt, stale, ...weave(metrics, date) };
+  return { date, metrics, fetchedAt, stale, raw, ...weave(metrics, date) };
 }
 
 async function latestSnapshot(token: string): Promise<{ raw: RawBundle; fetchedAt: string } | null> {

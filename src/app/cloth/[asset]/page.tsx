@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: PageProps<"/cloth/[asset]">):
 
 export default function ClothPage({ params }: PageProps<"/cloth/[asset]">) {
   return (
-    <Suspense fallback={<p className="text-dim" aria-live="polite">Reading the record from Solana…</p>}>
+    <Suspense fallback={<p className="card muted loading" aria-live="polite">Reading the receipt from Solana…</p>}>
       <Record params={params} />
     </Suspense>
   );
@@ -38,10 +38,10 @@ async function Record({ params }: { params: PageProps<"/cloth/[asset]">["params"
   } catch (e) {
     console.error("record not found", asset, (e as Error).message);
     return (
-      <div className="mx-auto flex max-w-xl flex-col gap-3 py-10">
-        <h1 className="font-serif text-2xl">No sealed reading here</h1>
-        <p className="text-dim">We couldn&apos;t find a Long Loom record at this address on Solana.</p>
-        <Link href="/" className="text-gold underline underline-offset-4">Read a token</Link>
+      <div className="card" style={{ maxWidth: 640 }}>
+        <h1 className="h3">No sealed reading here</h1>
+        <p className="muted" style={{ marginTop: 8 }}>We couldn&apos;t find a Long Loom receipt at this address on Solana devnet.</p>
+        <Link href="/" className="btn line small" style={{ marginTop: 16 }}>Check a token</Link>
       </div>
     );
   }
@@ -53,8 +53,8 @@ async function Record({ params }: { params: PageProps<"/cloth/[asset]">["params"
 
   // Exactly what is stored on-chain, in plain words.
   const rows: [string, React.ReactNode][] = [
-    ["Token", <Link key="t" href={`/oracle/${m.address}`} className="underline underline-offset-4 hover:text-gold">{m.symbol}</Link>],
-    ["Token address", <span key="a" className="break-all font-mono text-xs">{m.address}</span>],
+    ["Token", <Link key="t" href={`/oracle/${m.address}`} >{m.symbol}</Link>],
+    ["Token address", <span key="a" className="mono break">{m.address}</span>],
     ["Day (UTC)", recipe.date],
     ["Price", money(m.priceUsd)],
     ["Price change, 24h", pct(m.change24hPct, true)],
@@ -67,13 +67,13 @@ async function Record({ params }: { params: PageProps<"/cloth/[asset]">["params"
     ["Holder change, 7 days", pct(m.holderTrend7dPct, true)],
     ["Biggest wallets", m.topHolderShares.length ? m.topHolderShares.map((s) => `${s}%`).join(", ") : "Not known"],
     ["Data fetched", recipe.fetchedAt ? `${recipe.fetchedAt.slice(0, 16).replace("T", " ")} UTC` : "Not recorded"],
-    ["Source fingerprint", recipe.sourceHash ? <span key="h" className="break-all font-mono text-xs">{recipe.sourceHash}</span> : "Not recorded"],
+    ["Source fingerprint", recipe.sourceHash ? <span key="h" className="mono break">{recipe.sourceHash}</span> : "Not recorded"],
     ["Weaving rules", `Version ${recipe.engine}`],
   ];
 
   return (
-    <div className="grid gap-8 md:grid-cols-[minmax(0,340px)_1fr] md:items-start">
-      <figure className="flex flex-col gap-2">
+    <div className="grid">
+      <figure className="card c5 in" style={{ margin: 0, padding: 16 }}>
         <Image
           src={`/api/cloth/${asset}`}
           alt={`Sealed Kente cloth for ${m.symbol} on ${recipe.date}`}
@@ -81,51 +81,51 @@ async function Record({ params }: { params: PageProps<"/cloth/[asset]">["params"
           height={1000}
           unoptimized
           priority
-          className="h-auto w-full rounded-lg border border-line"
+          style={{ width: "100%", height: "auto", borderRadius: 16 }}
         />
-        <figcaption className="text-xs text-dim">Re-woven just now from the recipe stored on Solana.</figcaption>
+        <figcaption className="hint" style={{ marginTop: 10 }}>Re-woven just now from the recipe stored on Solana.</figcaption>
       </figure>
 
-      <div className="flex flex-col gap-6">
-        <section className="flex flex-col gap-2">
-          <p className="text-sm text-dim">Sealed reading · {m.symbol} · {recipe.date}</p>
+      <div className="c7 stack" style={{ gap: 20 }}>
+        <section className="card dark in stack">
+          <p className="row between"><span className="lbl">Receipt · {m.symbol} · {recipe.date}</span><span className="pill lo stamp">✓ Sealed</span></p>
           {r ? (
             <>
-              <h1 className="font-serif text-3xl italic sm:text-4xl">{r.twi}</h1>
-              <p className="font-serif text-lg text-dim">“{r.english}”</p>
-              <p className="text-xl font-semibold">{r.verdict}</p>
-              <p>{r.why}</p>
+              <h1 className="disp h2">{r.verdict}</h1>
+              <p><em lang="ak" style={{ fontFamily: "var(--font-bricolage)", fontWeight: 600 }}>{r.twi}</em> <span className="muted">— “{r.english}”</span></p>
+              <p className="muted">{r.why}</p>
             </>
           ) : (
-            <h1 className="font-serif text-2xl">This record uses weaving rules version {recipe.engine}</h1>
+            <h1 className="disp h2">This receipt uses weaving rules version {recipe.engine}</h1>
           )}
-          <div className="flex flex-wrap gap-x-5 gap-y-2 pt-2 text-sm">
-            <a href={explorerUrl(asset)} target="_blank" rel="noopener noreferrer" className="text-gold underline underline-offset-4">
+          <div className="row mcol" style={{ gap: 10 }}>
+            <a href={explorerUrl(asset)} target="_blank" rel="noopener noreferrer" className="btn gold">
               Verify on Solana
             </a>
-            <Link href={`/oracle/${m.address}`} className="underline underline-offset-4 hover:text-gold">
+            <Link href={`/oracle/${m.address}`} className="btn line">
               See {m.symbol} today
             </Link>
           </div>
-          <p className="text-sm text-dim">Held by wallet <span className="font-mono text-xs">{owner}</span></p>
+          <p className="muted" style={{ fontSize: 14 }}>Held by wallet <span className="mono break">{owner}</span> · Solana devnet · a seal records what the data said, not an endorsement.</p>
         </section>
 
-        <section aria-labelledby="recipe-title" className="flex flex-col gap-3">
-          <h2 id="recipe-title" className="font-serif text-xl">Recorded on Solana</h2>
-          <p className="text-sm text-dim">
+        <section aria-labelledby="recipe-title" className="card in">
+          <h2 id="recipe-title" className="h3">Recorded on Solana</h2>
+          <p className="hint" style={{ marginTop: 6 }}>
             These numbers are stored on the record itself and can never be changed. The cloth is re-woven from them, so
             anyone can check it matches.
           </p>
-          <table className="w-full text-sm">
-            <tbody className="divide-y divide-line">
+          <div className="scroll" style={{ marginTop: 10 }}><table className="t">
+            <tbody>
               {rows.map(([k, v]) => (
                 <tr key={k}>
-                  <th scope="row" className="w-2/5 py-2 pr-4 text-left font-normal text-dim">{k}</th>
-                  <td className="py-2">{v}</td>
+                  <th scope="row" style={{ width: "40%", fontWeight: 500 }}>{k}</th>
+                  <td>{v}</td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
+          <p className="hint" style={{ marginTop: 10 }}>Data by Coingecko API, recorded at sealing time.</p>
         </section>
       </div>
     </div>

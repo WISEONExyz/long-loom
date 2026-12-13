@@ -62,3 +62,6 @@ function proverbFor(m: TokenMetrics): Omit<Reading, "verdict"> {
 
   return { ...R.eseNeTekrema, why: `${m.symbol} is quiet: ${m.holders.toLocaleString("en")} holders, top 10 hold ${pct(m.top10ExLpPct)}.` };
 }
+
+/** Every hand-written reading, for display (the home page marquee). */
+export const PROVERBS = Object.values(R);

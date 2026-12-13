@@ -1,40 +1,62 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { CheckForm } from "@/components/CheckForm";
+import { IconBell, IconPen } from "@/components/icons";
 import { Legend } from "@/components/Legend";
+import { CountUp, Tilt, VerdictCard } from "@/components/motion";
+import { FlagIcon, LevelPill } from "@/components/risk-ui";
 import { SealPanel } from "@/components/SealPanel";
+import { ShareButton } from "@/components/ShareButton";
+import { todaysCheck, type Check } from "@/lib/check";
+import { poolToken } from "@/lib/coingecko";
 import { legendFor } from "@/lib/legend";
+import { usd, type Flag } from "@/lib/risk";
 import { todaysSeal, type SealState } from "@/lib/seal";
-import { ReadingError, todaysReading, type ReadingProblem } from "@/lib/today";
+import { ReadingError, type ReadingProblem } from "@/lib/today";
 
 export async function generateMetadata({ params }: PageProps<"/oracle/[token]">): Promise<Metadata> {
   const { token } = await params;
-  const image = { url: `/api/preview/${token}`, width: 600, height: 1000, alt: "Today's Kente cloth for this token" };
+  const image = { url: `/api/preview/${token}`, width: 600, height: 1000, alt: "Today's Kente cloth and verdict for this token" };
   return {
-    title: "Today's reading",
-    openGraph: { title: "Today's reading · Long Loom", images: [image] },
+    title: "Today's verdict",
+    openGraph: { title: "Today's verdict · Long Loom", images: [image] },
     twitter: { card: "summary_large_image", images: [image.url] },
   };
 }
 
 export default function OraclePage({ params }: PageProps<"/oracle/[token]">) {
   return (
-    <Suspense fallback={<Weaving />}>
-      <Reading params={params} />
-    </Suspense>
+    <div className="stack" style={{ gap: 20 }}>
+      <div className="card" style={{ padding: 16 }}>
+        <CheckForm />
+      </div>
+      <Suspense fallback={<Weaving />}>
+        <Reading params={params} />
+      </Suspense>
+    </div>
   );
 }
+
+const LEVEL_KEY = { "High risk": "high", Caution: "caution", "Lower risk": "lower" } as const;
+const ORDER: Record<Flag["status"], number> = { fail: 0, warn: 1, unknown: 2, pass: 3 };
+const dayLabel = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+const pct = (n: number) => `${n >= 10 ? Math.round(n) : n.toFixed(1)}%`;
 
 async function Reading({ params }: { params: PageProps<"/oracle/[token]">["params"] }) {
   const { token } = await params;
   await connection(); // live data, and "today" is the request's UTC day
 
-  let reading: Awaited<ReturnType<typeof todaysReading>>;
+  let check: Check;
   try {
-    reading = await todaysReading(token);
+    check = await todaysCheck(token);
   } catch (e) {
+    if (e instanceof ReadingError && e.problem === "no_data") {
+      const mint = await poolToken(token); // a DexScreener link gives a pool, not a token
+      if (mint) redirect(`/oracle/${mint}`);
+    }
     if (e instanceof ReadingError) {
       if (e.problem !== "bad_address") console.error("reading failed", token, e.message);
       return <Problem problem={e.problem} />;
@@ -51,54 +73,150 @@ async function Reading({ params }: { params: PageProps<"/oracle/[token]">["param
     console.error("seal state failed", token, e);
   }
 
-  const { metrics: m, spec, reading: r, date, stale, fetchedAt } = reading;
-  const tone =
-    m.top10ExLpPct >= 60 || (m.devPct ?? 0) > 5 ? "text-[#e8857e]" : m.top10ExLpPct >= 30 ? "text-gold" : "text-[#7fc495]";
+  const { metrics: m, spec, reading: r, date, stale, fetchedAt, risk } = check;
+  const { verdict, dumpRisk, trading, pulse } = risk;
+  const flags = [...risk.flags].sort((a, b) => ORDER[a.status] - ORDER[b.status]);
+  const topDecimals = m.top10ExLpPct >= 10 ? 1 : 2;
 
   return (
-    <div className="flex flex-col gap-6">
-      <Link href="/" className="text-sm text-dim hover:text-cream">← Read another token</Link>
+    <>
+      {stale && (
+        <p className="card notice" role="status" style={{ padding: "14px 18px", fontSize: 15 }}>
+          CoinGecko isn&apos;t answering right now, so this uses the last data we saved
+          {fetchedAt && <> ({fetchedAt.slice(0, 16).replace("T", " ")} UTC)</>}.
+        </p>
+      )}
 
-      <div className="grid gap-8 md:grid-cols-[minmax(0,340px)_1fr] md:items-start">
-        <figure className="flex flex-col gap-2 md:sticky md:top-6">
-          <Image
-            src={`/api/preview/${token}`}
-            alt={`Kente cloth for ${m.symbol}: ${spec.strips} strips in ${spec.mood} colours. ${r.why}`}
-            width={600}
-            height={1000}
-            unoptimized
-            priority
-            className="h-auto w-full rounded-lg border border-line"
-          />
-          <figcaption className="text-xs text-dim">
-            {m.symbol} · woven for {date} (UTC)
-            {fetchedAt && <> · data fetched {fetchedAt.slice(11, 16)} UTC</>}
-          </figcaption>
-        </figure>
+      <section className="grid" aria-label={`Verdict for ${m.symbol}`}>
+        <VerdictCard level={LEVEL_KEY[verdict.level]} className="card dark c7 in">
+          <div className="row between">
+            <span className="lbl">Verdict · {m.symbol} · {dayLabel(date)}</span>
+            <LevelPill level={verdict.level} />
+          </div>
+          <h1 className="disp h2" style={{ marginTop: 14 }}>{verdict.headline}.</h1>
+          <p className="big" style={{ marginTop: 18, color: "#FFE46D" }}>
+            <CountUp value={m.top10ExLpPct} decimals={topDecimals} />%
+          </p>
+          <p className="muted" style={{ marginTop: 6, fontSize: 17 }}>
+            of {m.symbol} is held by the top 10 wallets, not counting the liquidity pool.
+          </p>
+          <p style={{ marginTop: 16, fontSize: 15 }}>
+            <em lang="ak" style={{ fontFamily: "var(--font-bricolage)", fontWeight: 600 }}>{r.twi}</em>{" "}
+            <span className="muted">— “{r.english}”</span>
+          </p>
+          <div className="row mcol" style={{ marginTop: 22, gap: 10 }}>
+            <a className="btn gold" href="#seal"><IconPen />Seal today&apos;s reading</a>
+            <Link className="btn line" href={`/watch?token=${token}`}><IconBell size={18} />Watch</Link>
+            <ShareButton title={`${m.symbol}: ${verdict.level} · Long Loom`} />
+          </div>
+        </VerdictCard>
 
-        <div className="flex flex-col gap-6">
-          <section className="flex flex-col gap-2">
-            <p className="text-sm text-dim">
-              {m.symbol} · <span className="font-mono text-xs">{token}</span>
-            </p>
-            <h1 className="font-serif text-3xl italic sm:text-4xl">{r.twi}</h1>
-            <p className="font-serif text-lg text-dim">“{r.english}”</p>
-            <p className={`text-xl font-semibold ${tone}`}>{r.verdict}</p>
-            <p>{r.why}</p>
-            {stale && (
-              <p className="text-sm text-dim">
-                CoinGecko isn&apos;t answering right now, so this reading uses the last data we saved
-                {fetchedAt && <> ({fetchedAt.slice(0, 16).replace("T", " ")} UTC)</>}.
+        <article className="card c5 in" style={{ padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>
+          <Tilt>
+            {/* eslint-disable-next-line @next/next/no-img-element -- generated PNG, already sized */}
+            <img
+              src={`/api/preview/${token}`}
+              alt={`${m.symbol}'s Kente cloth: ${spec.strips} strips in ${spec.mood} colours. ${r.why}`}
+              width={600} height={1000}
+              style={{ width: "100%", height: "auto", maxHeight: 520, objectFit: "contain", borderRadius: 16, background: "#151312" }}
+            />
+          </Tilt>
+          <div className="row between" style={{ fontSize: 14 }}>
+            <span className="muted">Today&apos;s cloth · woven from CoinGecko data</span>
+            <a href="#legend">How to read it</a>
+          </div>
+        </article>
+
+        <article className="card c4 in">
+          <h2 className="h3">If they sell</h2>
+          {dumpRisk ? (
+            <>
+              <p className="hint" style={{ marginTop: 14 }}>Top 5 wallets hold</p>
+              <div className="bar" style={{ marginTop: 6 }}>
+                <div style={{ width: `${Math.min(100, (dumpRisk.top5Usd / Math.max(dumpRisk.top5Usd, dumpRisk.poolUsd)) * 100)}%`, background: "#B3261E" }} />
+              </div>
+              <p className="num" style={{ marginTop: 6 }}>{usd(dumpRisk.top5Usd)}</p>
+              <p className="hint" style={{ marginTop: 12 }}>The pool can pay out</p>
+              <div className="bar" style={{ marginTop: 6 }}>
+                <div style={{ width: `${Math.min(100, (dumpRisk.poolUsd / Math.max(dumpRisk.top5Usd, dumpRisk.poolUsd)) * 100)}%`, background: "#1D7A3E" }} />
+              </div>
+              <p className="num" style={{ marginTop: 6 }}>{usd(dumpRisk.poolUsd)}</p>
+              <p style={{ marginTop: 12, fontSize: 15 }}>
+                {dumpRisk.ratio >= 1 ? (
+                  <>They hold <strong>{dumpRisk.ratio >= 10 ? Math.round(dumpRisk.ratio) : dumpRisk.ratio.toFixed(1)}×</strong> what the pool can pay. If they sell, most of the price goes with them.</>
+                ) : (
+                  <>They hold <strong>{Math.round(dumpRisk.ratio * 100)}%</strong> of what the pool can pay. A sell would still move the price.</>
+                )}
               </p>
-            )}
-          </section>
+            </>
+          ) : (
+            <p className="muted" style={{ marginTop: 14 }}>Not enough data on the biggest wallets or the pool.</p>
+          )}
+        </article>
 
+        <article className="card c4 in">
+          <h2 className="h3">Red flags</h2>
+          <ul className="flags" style={{ marginTop: 14 }}>
+            {flags.map((f) => (
+              <li key={f.id}><FlagIcon status={f.status} /><span>{f.text}</span></li>
+            ))}
+          </ul>
+          <p className="hint" style={{ marginTop: 14 }}>
+            We can&apos;t see wallets controlled by the same person. From CoinGecko{flags.some((f) => f.source === "rpc") ? "; creator powers from Solana" : ""}.
+          </p>
+        </article>
+
+        <article className="card c4 in">
+          <h2 className="h3">Safe trade size</h2>
+          {risk.safeSizeUsd != null ? (
+            <>
+              <p className="num" style={{ marginTop: 14 }}>About {usd(risk.safeSizeUsd)}</p>
+              <p style={{ marginTop: 8, fontSize: 15 }}>Buy more than this and you move the price over 2% yourself.</p>
+              <p className="hint" style={{ marginTop: 10 }}>Estimate from pool liquidity. Keep slippage at 1–2% so bots can&apos;t skim you.</p>
+            </>
+          ) : (
+            <p className="muted" style={{ marginTop: 14 }}>Not enough data on the pool.</p>
+          )}
+          <div style={{ marginTop: 16, paddingTop: 14, borderTop: "1px solid rgba(94,48,35,.14)" }}>
+            <h3 className="h3" style={{ fontSize: 17 }}>Still alive?</h3>
+            <p style={{ marginTop: 6, fontSize: 15 }}>
+              <strong>{pulse.holders.toLocaleString("en-US")}</strong> holders · <strong>{usd(pulse.volume24hUsd)}</strong> traded in 24h ·{" "}
+              {pulse.holderTrend7dPct == null ? "holder trend: not enough data"
+                : <>holders this week <strong>{pulse.holderTrend7dPct >= 0 ? "+" : "−"}{pct(Math.abs(pulse.holderTrend7dPct))}</strong></>}
+            </p>
+          </div>
+        </article>
+
+        <article className="card c6 in">
+          <h2 className="h3">Who&apos;s trading?</h2>
+          {trading ? (
+            <>
+              <p className="num" style={{ marginTop: 14 }}>4 wallets</p>
+              <p style={{ marginTop: 6, fontSize: 15 }}>
+                made <strong>{pct(trading.top4SharePct)}</strong> of the volume in the last {trading.trades} trades ({trading.uniqueWallets} wallets traded,
+                sells {pct(trading.sellSharePct)}). Few wallets and big volume means the volume may be fake.
+              </p>
+            </>
+          ) : (
+            <p className="muted" style={{ marginTop: 14 }}>Not enough recent trades to tell.</p>
+          )}
+          <p className="hint" style={{ marginTop: 10 }}>From the top pool&apos;s recent trades on CoinGecko.</p>
+        </article>
+
+        <article id="seal" className="card c6 in" style={{ scrollMarginTop: 90 }}>
           <SealPanel token={token} symbol={m.symbol} initial={seal} />
+        </article>
 
+        <article id="legend" className="card c12 in" style={{ scrollMarginTop: 90 }}>
           <Legend rows={legendFor(m, spec)} />
-        </div>
-      </div>
-    </div>
+        </article>
+      </section>
+
+      <p className="hint">
+        {m.symbol} · <span className="mono break">{token}</span>
+        {fetchedAt && <> · data fetched {fetchedAt.slice(11, 16)} UTC, {date}</>} · Data by Coingecko API
+      </p>
+    </>
   );
 }
 
@@ -109,7 +227,7 @@ const PROBLEMS: Record<ReadingProblem, { title: string; body: string }> = {
   },
   no_data: {
     title: "No market data for this token yet",
-    body: "CoinGecko doesn't track this token. Very new tokens can take a little while to appear. Try again later, or try another token.",
+    body: "CoinGecko doesn't track this token. Very new tokens can take a little while to appear, and wallets or SOL itself have no token data. Try again later, or try another token.",
   },
   unavailable: {
     title: "Couldn't reach the market data",
@@ -120,19 +238,25 @@ const PROBLEMS: Record<ReadingProblem, { title: string; body: string }> = {
 function Problem({ problem }: { problem: ReadingProblem }) {
   const p = PROBLEMS[problem];
   return (
-    <div className="mx-auto flex max-w-xl flex-col gap-3 py-10">
-      <h1 className="font-serif text-2xl">{p.title}</h1>
-      <p className="text-dim">{p.body}</p>
-      <Link href="/" className="text-gold underline underline-offset-4">Read another token</Link>
+    <div className="card" style={{ maxWidth: 640 }}>
+      <h1 className="h3">{p.title}</h1>
+      <p className="muted" style={{ marginTop: 8 }}>{p.body}</p>
+      <Link href="/" className="btn line small" style={{ marginTop: 16 }}>Check another token</Link>
     </div>
   );
 }
 
+const WEAVE = ["#E3A916", "#B3261E", "#1D7A3E", "#2B1A12", "#E3A916", "#B3261E", "#1D7A3E"];
+
 function Weaving() {
   return (
-    <div className="grid gap-8 md:grid-cols-[minmax(0,340px)_1fr]" aria-busy="true">
-      <div className="aspect-[3/5] w-full animate-pulse rounded-lg border border-line bg-panel" />
-      <p className="text-dim" aria-live="polite">Weaving today&apos;s cloth…</p>
+    <div className="card" aria-busy="true" style={{ display: "flex", gap: 20, alignItems: "center" }}>
+      <div aria-hidden="true" style={{ display: "flex", gap: 4, height: 72 }}>
+        {WEAVE.map((c, i) => (
+          <span key={i} className="strip" style={{ width: 10, borderRadius: 3, background: c, animationDelay: `${i * 90}ms` }} />
+        ))}
+      </div>
+      <p className="muted" aria-live="polite">Weaving today&apos;s verdict from CoinGecko data…</p>
     </div>
   );
 }
