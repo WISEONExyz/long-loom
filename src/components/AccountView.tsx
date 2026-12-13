@@ -4,6 +4,7 @@ import { useWallet } from "@solana/wallet-adapter-react";
 import { useWalletModal } from "@solana/wallet-adapter-react-ui";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { InstallCard } from "./Pwa";
 
 export function AccountView() {
   const { publicKey, wallet, disconnect } = useWallet();
@@ -65,6 +66,7 @@ export function AccountView() {
         <h2 id="alerts-title" className="h3">Alerts</h2>
         <p className="muted">Browser and Telegram alerts are set up from <Link href="/watch">Watch</Link>. No wallet needed.</p>
       </section>
+      <div className="c12"><InstallCard compact /></div>
     </div>
   );
 }

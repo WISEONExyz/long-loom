@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Inter, JetBrains_Mono } from "next/font/google";
 import { BottomTabs, TopBar } from "@/components/Nav";
 import { PastePalette } from "@/components/PastePalette";
+import { ServiceWorker } from "@/components/Pwa";
 import { WalletProvider } from "@/components/WalletProvider";
 import "./globals.css";
 
@@ -14,6 +15,10 @@ export const metadata: Metadata = {
   title: { default: "Long Loom — check before you ape", template: "%s · Long Loom" },
   description:
     "Paste a Solana token. Get a plain verdict — who holds it, what happens if they sell, what the creator can still do — woven into a Kente cloth you can seal on Solana. Data by Coingecko API.",
+  applicationName: "Long Loom",
+  appleWebApp: { capable: true, title: "Long Loom", statusBarStyle: "default" },
+  icons: { apple: "/apple-touch-icon.png" },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = { themeColor: "#FFF5E1" };
@@ -35,6 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <BottomTabs />
         </div>
         <PastePalette />
+        <ServiceWorker />
         </WalletProvider>
       </body>
     </html>

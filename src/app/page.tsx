@@ -2,6 +2,8 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { CheckForm } from "@/components/CheckForm";
+import { HomeCheck } from "@/components/HomeCheck";
+import { InstallCard } from "@/components/Pwa";
 import { LevelPill } from "@/components/risk-ui";
 import { todaysCheck } from "@/lib/check";
 import { PROVERBS } from "@/lib/cloth/reading";
@@ -40,7 +42,8 @@ export default function Home() {
           </p>
         </div>
         <div className="c5">
-          <div className="card in"><CheckForm /></div>
+          <div className="card in"><Suspense fallback={<CheckForm />}><HomeCheck /></Suspense></div>
+          <InstallCard />
         </div>
       </section>
 
