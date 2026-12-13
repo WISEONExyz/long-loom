@@ -38,10 +38,10 @@ Judged on: usefulness · CoinGecko data at work · execution (runs from the READ
 
 ## Dec 13 — seal, receipts, watch
 
-- [ ] `002_web.sql`
-- [ ] Wallet adapter (Phantom, Solflare, Backpack; MWA on Android browsers)
-- [ ] `POST /api/seal/prepare` + `/submit` (message signing, sponsor mints on devnet, provenance incl. `sealerSig`, `caller`, `callerLink`)
-- [ ] Seal sheet/card: caller + post link (validated), **Sign with your wallet**, weaving loader, stamp; already sealed → receipt
+- [x] `002_web.sql`
+- [x] Wallet adapter (Phantom, Solflare, Backpack; MWA on Android browsers — still to try on a phone)
+- [x] `POST /api/seal/prepare` + `/submit` (`npm run test:seal`: bad sig 401, replay 409, verified from chain; `npm run verify:seal <asset>`) (message signing, sponsor mints on devnet, provenance incl. `sealerSig`, `caller`, `callerLink`)
+- [x] Seal sheet/card (try once with a real wallet in the browser): caller + post link (validated), **Sign with your wallet**, weaving loader, stamp; already sealed → receipt
 - [ ] `/cloth/[asset]` receipt: then vs now, signature verified, source, **Sign as witness** (`/api/witness`)
 - [ ] `/caller/[handle]` + `/account` (Sealed by me, Callers, settings, wallet, Seeker badge)
 - [ ] `/watch`: rules + switches, watcher cookie; **browser alerts** (service worker + Web Push) and **Telegram connect** (`/start <linkToken>`)

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Inter, JetBrains_Mono } from "next/font/google";
 import { BottomTabs, TopBar } from "@/components/Nav";
 import { PastePalette } from "@/components/PastePalette";
+import { WalletProvider } from "@/components/WalletProvider";
 import "./globals.css";
 
 const bricolage = Bricolage_Grotesque({ subsets: ["latin"], weight: ["600", "800"], variable: "--font-bricolage" });
@@ -21,6 +22,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${bricolage.variable} ${inter.variable} ${mono.variable}`}>
       <body>
+        <WalletProvider>
         <div className="ll">
           <TopBar />
           <main className="wrap">{children}</main>
@@ -33,6 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <BottomTabs />
         </div>
         <PastePalette />
+        </WalletProvider>
       </body>
     </html>
   );

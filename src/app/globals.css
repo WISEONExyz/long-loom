@@ -109,6 +109,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .palette { border: 0; padding: 0; background: transparent; width: min(640px, calc(100vw - 32px)); margin: 12vh auto auto; }
 .palette::backdrop { background: rgba(43, 26, 18, .45); backdrop-filter: blur(3px); }
 
+/* Seal sheet: dialog on desktop, bottom sheet on phone */
+.sheet { border: 0; padding: 0; background: transparent; width: min(560px, calc(100vw - 32px)); margin: 10vh auto auto; overflow: visible; }
+.sheet::backdrop { background: rgba(43, 26, 18, .45); backdrop-filter: blur(3px); }
+.wallet-adapter-modal-wrapper { font-family: var(--font-inter), sans-serif; }
+
 /* Home: drifting colour blobs + proverb marquee */
 .blobs { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
 .blob { position: absolute; border-radius: 50%; filter: blur(60px); opacity: .45; animation: drift 18s ease-in-out infinite alternate; }
@@ -149,4 +154,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
   .mcol { flex-direction: column !important; align-items: stretch !important; }
   .mfull { width: 100%; }
   .foot { padding: 16px; flex-direction: column; }
+  .sheet { width: 100vw; max-width: 100vw; margin: auto 0 0; max-height: 92vh; overflow-y: auto; }
+  .sheet > .card { border-radius: 24px 24px 0 0; padding: 22px 18px 28px; }
 }

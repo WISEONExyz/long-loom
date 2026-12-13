@@ -1,3 +1,4 @@
+import bs58 from "bs58";
 import type { TokenMetrics } from "./types";
 
 /**
@@ -27,10 +28,18 @@ type Attr = { key: string; value: string };
 
 const r2 = (n: number) => String(Math.round(n * 100) / 100);
 
+// Compact provenance, so recipe + seal fit one Solana transaction (1232 bytes). Provenance only: no effect on the cloth.
+// sourceHash: 64 hex chars in the app, 44 base58 chars on-chain. Old receipts stored hex and still read back.
+const hashOut = (hex: string) => (/^[0-9a-f]{64}$/.test(hex) ? bs58.encode(Buffer.from(hex, "hex")) : hex);
+const hashIn = (v: string) => (/^[0-9a-f]{64}$/.test(v) ? v : Buffer.from(bs58.decode(v)).toString("hex"));
+const toSecond = (iso: string) => iso.replace(/\.\d+Z$/, "Z");
+/** 8 significant figures: price isn't used by the weaving, only shown on the receipt. */
+const price = (n: number) => String(Number(n.toPrecision(8)));
+
 export function toAttributes({ engine, date, metrics: m, fetchedAt, sourceHash }: Recipe): Attr[] {
   const provenance: Attr[] = [];
-  if (fetchedAt) provenance.push({ key: "fetchedAt", value: fetchedAt });
-  if (sourceHash) provenance.push({ key: "sourceHash", value: sourceHash });
+  if (fetchedAt) provenance.push({ key: "fetchedAt", value: toSecond(fetchedAt) });
+  if (sourceHash) provenance.push({ key: "sourceHash", value: hashOut(sourceHash) });
   return [
     ...provenance,
     { key: "engine", value: engine },
@@ -46,7 +55,7 @@ export function toAttributes({ engine, date, metrics: m, fetchedAt, sourceHash }
     { key: "dev", value: m.devPct == null ? "" : r2(m.devPct) },
     { key: "trend7d", value: m.holderTrend7dPct == null ? "" : r2(m.holderTrend7dPct) },
     { key: "topShares", value: m.topHolderShares.slice(0, 10).map(r2).join(",") },
-    { key: "price", value: String(m.priceUsd) },
+    { key: "price", value: price(m.priceUsd) },
   ];
 }
 
@@ -58,7 +67,7 @@ export function fromAttributes(list: Attr[]): Recipe {
     engine: a.engine ?? "1",
     date: a.date,
     fetchedAt: a.fetchedAt || undefined,
-    sourceHash: a.sourceHash || undefined,
+    sourceHash: a.sourceHash ? hashIn(a.sourceHash) : undefined,
     metrics: {
       address: a.token,
       symbol: a.symbol,

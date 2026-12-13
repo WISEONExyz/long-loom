@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { weave } from "@/lib/cloth";
 import { ENGINE_VERSION } from "@/lib/cloth/recipe";
+import { verifySealAttributes } from "@/lib/sealMessage";
 import { explorerUrl, readRecipe } from "@/lib/solana";
 
 export async function generateMetadata({ params }: PageProps<"/cloth/[asset]">): Promise<Metadata> {
@@ -46,7 +47,9 @@ async function Record({ params }: { params: PageProps<"/cloth/[asset]">["params"
     );
   }
 
-  const { recipe, owner } = found;
+  const { recipe, owner, attributes } = found;
+  const sig = verifySealAttributes(attributes);
+  const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
   const m = recipe.metrics;
   const known = recipe.engine === ENGINE_VERSION;
   const r = known ? weave(m, recipe.date).reading : null;
@@ -107,6 +110,40 @@ async function Record({ params }: { params: PageProps<"/cloth/[asset]">["params"
             </Link>
           </div>
           <p className="muted" style={{ fontSize: 14 }}>Held by wallet <span className="mono break">{owner}</span> · Solana devnet · a seal records what the data said, not an endorsement.</p>
+        </section>
+
+        <section aria-labelledby="sig-title" className="card in stack">
+          <h2 id="sig-title" className="h3">Who sealed it</h2>
+          {!sig.signed ? (
+            <p className="muted">Sealed by Long Loom before wallet signatures were added, so there is no sealer signature on this receipt.</p>
+          ) : (
+            <>
+              <p className="row" style={{ gap: 10 }}>
+                {sig.valid
+                  ? <span className="pill lo">✓ Signed by {short(sig.sealer)}</span>
+                  : <span className="pill hi">✕ Signature does not match</span>}
+                <span className="mono break hint">{sig.sealer}</span>
+              </p>
+              {(sig.caller || sig.callerLink) && (
+                <p style={{ fontSize: 15 }}>
+                  {sig.caller && <>Called by <strong>@{sig.caller}</strong></>}
+                  {sig.caller && sig.callerLink && " · "}
+                  {sig.callerLink && <a href={sig.callerLink} target="_blank" rel="noopener noreferrer nofollow ugc">the post</a>}
+                  <span className="hint" style={{ display: "block" }}>Caller and source added by the person who sealed this.</span>
+                </p>
+              )}
+              <details>
+                <summary style={{ cursor: "pointer", minHeight: 44, display: "flex", alignItems: "center", fontWeight: 600 }}>How to verify</summary>
+                <p className="muted" style={{ fontSize: 15 }}>
+                  The sealer&apos;s wallet signed this exact message. Everything in it comes from the receipt&apos;s attributes on Solana:
+                  the recipe line is the SHA-256 of the recipe attributes, one <span className="mono">key=value</span> per line. Check the
+                  ed25519 signature (<span className="mono">sealerSig</span>) against the <span className="mono">sealer</span> address, or run{" "}
+                  <span className="mono">npm run verify:seal {short(asset)}</span> from the repo.
+                </p>
+                <pre className="mono" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", background: "#F6E9CF", padding: 12, borderRadius: 12, marginTop: 10 }}>{sig.message}</pre>
+              </details>
+            </>
+          )}
         </section>
 
         <section aria-labelledby="recipe-title" className="card in">

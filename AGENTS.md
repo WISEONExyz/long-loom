@@ -213,7 +213,7 @@ supabase/migrations/001_mints.sql, 002_web.sql
 ## Invariants — never break these
 
 - **Secrets server-side only**: `CG_API_KEY`, `SPONSOR_SECRET_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SOLANA_MAINNET_RPC_URL` (if it holds a key), `CRON_SECRET`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `VAPID_PRIVATE_KEY`. Only `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `NEXT_PUBLIC_SUPABASE_URL/ANON_KEY` and `NEXT_PUBLIC_SOLANA_CLUSTER` may be public. Server modules import `server-only`. Never commit `.env.local`.
-- **Determinism** of `weave()`; **ENGINE_VERSION** bump + old path kept for any cloth-output change after real seals (provenance and verdict text don't count); **previews equal seals** (`freeze()`); **UTC day** (`utcDay()`); **never delete a `sent` row blindly**; **recipe immutable**; **proverbs hand-written** (no AI Twi); **rate limits on** (seal, witness, watch, push, bot); **no financial-advice wording** ("risk", "estimate", "not enough data"; never "safe to buy").
+- **Determinism** of `weave()`; **ENGINE_VERSION** bump + old path kept for any cloth-output change after real seals (provenance and verdict text don't count); **previews equal seals** (`freeze()`); **UTC day** (`utcDay()`); **never delete a `sent` row blindly**; **a seal must fit one Solana transaction (1232 bytes)**: recipe + seal attributes are checked by `sealTxSize()` in prepare, before anyone signs (worst case today: 1226); **recipe immutable**; **proverbs hand-written** (no AI Twi); **rate limits on** (seal, witness, watch, push, bot); **no financial-advice wording** ("risk", "estimate", "not enough data"; never "safe to buy").
 
 ## Commands
 

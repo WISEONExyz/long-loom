@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Suspense } from "react";
 import { IconBell, IconCheck, IconMe, IconPaste, IconReceipt, Logo } from "./icons";
 import { openPalette } from "./PastePalette";
+import { WalletButton } from "./WalletButton";
 
 const TABS = [
   { href: "/", label: "Check", phone: "Check", icon: IconCheck, match: (p: string) => p === "/" || p.startsWith("/oracle") || p.startsWith("/copycats") },
@@ -27,11 +28,13 @@ export function TopBar() {
             <IconPaste />Paste anywhere
             <span className="mono" style={{ padding: "2px 7px", borderRadius: 6, background: "#F4D6A0", color: "#2B1A12" }}>⌘K</span>
           </button>
+          <WalletButton />
         </nav>
       </header>
       <div className="mtop" style={{ position: "sticky", top: 0, zIndex: 20 }}>
-        <div style={{ background: "rgba(255,245,225,.92)", backdropFilter: "blur(14px)", borderBottom: "1px solid rgba(94,48,35,.14)", padding: "0 16px", minHeight: 56, display: "flex", alignItems: "center" }}>
+        <div style={{ background: "rgba(255,245,225,.92)", backdropFilter: "blur(14px)", borderBottom: "1px solid rgba(94,48,35,.14)", padding: "0 16px", minHeight: 56, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
           <Link className="brand" href="/" style={{ fontSize: 20 }}><Logo />Long Loom</Link>
+          <WalletButton compact />
         </div>
       </div>
     </>

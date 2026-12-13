@@ -34,7 +34,7 @@ export const explorerUrl = (addr: string, kind: "address" | "tx" = "address") =>
  */
 export async function mintCloth(
   recipe: Recipe,
-  opts: { owner?: string; name: string; siteUrl: string },
+  opts: { owner?: string; name: string; siteUrl: string; /** seal provenance, appended after the recipe */ extra?: { key: string; value: string }[] },
   onSent?: (asset: string, signature: string) => Promise<void>,
 ) {
   const u = umi();
@@ -47,7 +47,7 @@ export async function mintCloth(
     name: opts.name.slice(0, 32),
     uri,
     owner: opts.owner ? publicKey(opts.owner) : u.identity.publicKey,
-    plugins: [{ type: "Attributes", attributeList: toAttributes(recipe), authority: { type: "None" } }],
+    plugins: [{ type: "Attributes", attributeList: [...toAttributes(recipe), ...(opts.extra ?? [])], authority: { type: "None" } }],
   }).setBlockhash(blockhash);
 
   const sig = await tx.send(u);
@@ -61,6 +61,21 @@ export async function mintCloth(
   });
   if (res.value.err) throw new MintFailed(`Transaction failed: ${JSON.stringify(res.value.err)}`);
   return { asset: assetAddress, signature };
+}
+
+/** Solana's transaction size limit, in bytes. */
+export const SEAL_TX_LIMIT = 1232;
+
+/** Size of the mint transaction for this recipe + seal attributes, built offline (no RPC, nothing sent). */
+export function sealTxSize(recipe: Recipe, extra: { key: string; value: string }[]): number {
+  const u = umi();
+  const asset = generateSigner(u);
+  const site = process.env.SITE_URL || "http://localhost:3000";
+  const tx = create(u, {
+    asset, name: "x".repeat(32), uri: `${site}/api/meta/${asset.publicKey}`, owner: asset.publicKey,
+    plugins: [{ type: "Attributes", attributeList: [...toAttributes(recipe), ...extra], authority: { type: "None" } }],
+  }).setBlockhash("11111111111111111111111111111111");
+  return u.transactions.serialize(tx.build(u)).length;
 }
 
 /** The transaction definitely failed on-chain (safe to release the claim). */
@@ -79,9 +94,9 @@ export async function signatureExpired(createdAtIso: string): Promise<boolean> {
 }
 
 /** Reads the recipe straight from the NFT's on-chain attributes. */
-export async function readRecipe(assetAddress: string): Promise<{ recipe: Recipe; owner: string; name: string }> {
+export async function readRecipe(assetAddress: string): Promise<{ recipe: Recipe; owner: string; name: string; attributes: { key: string; value: string }[] }> {
   const a = await fetchAsset(umi(), publicKey(assetAddress));
   const list = a.attributes?.attributeList;
   if (!list?.length) throw new Error("Not a Long Loom cloth: no recipe on-chain");
-  return { recipe: fromAttributes(list), owner: a.owner.toString(), name: a.name };
+  return { recipe: fromAttributes(list), owner: a.owner.toString(), name: a.name, attributes: list };
 }

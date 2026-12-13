@@ -4,11 +4,11 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { CheckForm } from "@/components/CheckForm";
-import { IconBell, IconPen } from "@/components/icons";
+import { IconBell } from "@/components/icons";
 import { Legend } from "@/components/Legend";
 import { CountUp, Tilt, VerdictCard } from "@/components/motion";
 import { FlagIcon, LevelPill } from "@/components/risk-ui";
-import { SealPanel } from "@/components/SealPanel";
+import { SealButton, SealPanel } from "@/components/SealPanel";
 import { ShareButton } from "@/components/ShareButton";
 import { todaysCheck, type Check } from "@/lib/check";
 import { poolToken } from "@/lib/coingecko";
@@ -105,7 +105,7 @@ async function Reading({ params }: { params: PageProps<"/oracle/[token]">["param
             <span className="muted">— “{r.english}”</span>
           </p>
           <div className="row mcol" style={{ marginTop: 22, gap: 10 }}>
-            <a className="btn gold" href="#seal"><IconPen />Seal today&apos;s reading</a>
+            <SealButton />
             <Link className="btn line" href={`/watch?token=${token}`}><IconBell size={18} />Watch</Link>
             <ShareButton title={`${m.symbol}: ${verdict.level} · Long Loom`} />
           </div>
