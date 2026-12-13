@@ -1,4 +1,8 @@
 // Long Loom service worker: shows watch alerts and opens the verdict when tapped.
+// No offline caching on purpose: every page comes fresh from the network, so updates show at once.
+// A new version of this file takes over immediately instead of waiting for every tab to close.
+self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
 self.addEventListener("push", (event) => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch { data = { title: "Long Loom", body: event.data && event.data.text() }; }

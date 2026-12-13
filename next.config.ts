@@ -5,6 +5,15 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["@resvg/resvg-js"],
   // ship the bundled fonts with every API route that renders PNGs
   outputFileTracingIncludes: { "/api/**": ["./fonts/**"] },
+  // which build this is: the installed app compares it with /api/version to offer a refresh
+  env: { NEXT_PUBLIC_BUILD_ID: process.env.VERCEL_GIT_COMMIT_SHA ?? process.env.VERCEL_DEPLOYMENT_ID ?? "dev" },
+  // the service worker must never be served from a cache, or installed apps keep an old one
+  async headers() {
+    return [
+      { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }, { key: "Service-Worker-Allowed", value: "/" }] },
+      { source: "/manifest.webmanifest", headers: [{ key: "Cache-Control", value: "no-cache" }] },
+    ];
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

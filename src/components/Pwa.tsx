@@ -2,12 +2,46 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 
-/** Registers /sw.js once per page load (alerts + installability). */
+const BUILD = process.env.NEXT_PUBLIC_BUILD_ID ?? "dev";
+const CHECK_EVERY_MS = 30 * 60_000;
+
+/**
+ * Registers /sw.js, and keeps an installed app current: an app left open in the background keeps running
+ * the code it started with, so when it comes back to the front (or every 30 min) we ask which build is live
+ * and offer a refresh. Never reloads by itself: someone may be halfway through sealing.
+ */
 export function ServiceWorker() {
+  const [stale, setStale] = useState(false);
+
   useEffect(() => {
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+    let reg: ServiceWorkerRegistration | undefined;
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).then((r) => { reg = r; }).catch(() => {});
+    if (BUILD === "dev") return;
+
+    let last = Date.now();
+    const check = async () => {
+      last = Date.now();
+      reg?.update().catch(() => {});
+      try {
+        const r = await fetch("/api/version", { cache: "no-store" });
+        const { build } = (await r.json()) as { build?: string };
+        if (build && build !== "dev" && build !== BUILD) setStale(true);
+      } catch { /* offline: try again later */ }
+    };
+    const onVisible = () => { if (document.visibilityState === "visible") void check(); };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", onVisible);
+    const t = setInterval(() => { if (document.visibilityState === "visible" && Date.now() - last >= CHECK_EVERY_MS) void check(); }, 60_000);
+    return () => { document.removeEventListener("visibilitychange", onVisible); window.removeEventListener("focus", onVisible); clearInterval(t); };
   }, []);
-  return null;
+
+  if (!stale) return null;
+  return (
+    <div role="status" className="updatebar">
+      <span>A new version of Long Loom is ready.</span>
+      <button type="button" className="btn gold small" onClick={() => window.location.reload()}>Refresh</button>
+    </div>
+  );
 }
 
 type BIPEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> };

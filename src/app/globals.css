@@ -169,3 +169,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 label.btn:has(input:focus-visible) { outline: 3px solid #1E4A93; outline-offset: 2px; }
+
+/* "new version" bar: above the phone tabs, bottom-right on desktop */
+.updatebar { position: fixed; z-index: 60; left: 16px; right: 16px; bottom: calc(86px + env(safe-area-inset-bottom)); display: flex; gap: 12px; align-items: center; justify-content: space-between;
+  padding: 10px 12px 10px 16px; border-radius: 16px; background: #2B1A12; color: #FFF5E1; box-shadow: 0 10px 30px rgba(43, 26, 18, .3); font-size: 15px; }
+@media (min-width: 768px) { .updatebar { left: auto; right: 24px; bottom: 24px; max-width: 420px; } }
