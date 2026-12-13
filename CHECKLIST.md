@@ -59,7 +59,7 @@ Judged on: usefulness · CoinGecko data at work · execution (runs from the READ
 - [ ] Bad input handled kindly: no address in shared text, unknown token, USDC/SOL, wallet declined, offline
 - [ ] Every page checked at 390 px and 1440 px; keyboard and screen reader basics
 - [ ] Seal 5–10 real calls (with callers + links) and add a few witnesses so receipts have content
-- [ ] **"How did past verdicts age?"** strip on the Reading page + `/api/track-record` (from sealed receipts: then vs now per verdict level; small sample shown honestly)
+- [x] **"How did past verdicts age?"** strip on the Reading page + `/api/track-record` (from sealed receipts: then vs now per verdict level; small sample shown honestly)
 - [x] README (rewritten 13 Dec; clean-clone test still to do): what it is, live URL, bot link, setup, **How Coingecko API is used**, **How Solana is used** (wallet-signed seals, Metaplex Core, on-chain recipe, devnet, SGT), tested wallets, built from 7 Dec; test from a clean clone
 - [ ] **Demo video under 3 minutes**, public link:
   1. Group chat: an address is dropped → the bot replies "High risk" / or share it to Long Loom on a phone (25s)
