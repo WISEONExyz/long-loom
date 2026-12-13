@@ -25,6 +25,8 @@
     "@solana/wallet-adapter-react-ui": "^0.9.40",
     "@solana/web3.js": "^1.99.0",
     "@supabase/supabase-js": "^2.120.0",
+    "@zxing/browser": "^0.2.1",
+    "@zxing/library": "^0.23.0",
     "bs58": "^6.0.0",
     "next": "16.5.1",
     "react": "19.3.1",

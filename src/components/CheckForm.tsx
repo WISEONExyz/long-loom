@@ -1,14 +1,17 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useId, useState } from "react";
+import Link from "next/link";
+import { useId, useState, useSyncExternalStore } from "react";
+import { canScan, noopSubscribe } from "@/lib/canScan";
 import { findAddress } from "@/lib/address";
-import { IconArrow, IconPaste } from "./icons";
+import { IconArrow, IconPaste, IconScan } from "./icons";
 
 /** The way in: paste an address, a solana: URI or a pump.fun / DexScreener / Solscan link. */
 export function CheckForm({ initial = "", autoFocus = false, onDone }: { initial?: string; autoFocus?: boolean; onDone?: () => void }) {
   const router = useRouter();
   const id = useId();
+  const scan = useSyncExternalStore(noopSubscribe, canScan, () => false);
   const [value, setValue] = useState(initial);
   const [error, setError] = useState<string | null>(null);
   const [going, setGoing] = useState(false);
@@ -56,6 +59,7 @@ export function CheckForm({ initial = "", autoFocus = false, onDone }: { initial
           <button type="button" className="btn line" style={{ flex: 1 }} onClick={paste} aria-label="Paste from clipboard and check">
             <IconPaste />Paste
           </button>
+          {scan && <Link className="btn line" style={{ flex: 1 }} href="/scan" aria-label="Scan a QR code"><IconScan />Scan</Link>}
           <button type="submit" className="btn gold" style={{ flex: 1 }} disabled={going}>
             {going ? "Reading…" : <>Read it <IconArrow /></>}
           </button>

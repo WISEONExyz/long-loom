@@ -52,7 +52,7 @@ Judged on: usefulness · CoinGecko data at work · execution (runs from the READ
 ## Dec 14 — mobile extras, polish, demo
 
 - [x] PWA: manifest, icons, install prompt on mobile, **share target `/share`** (built 13 Dec; Android share-sheet test still to do on a phone) (test on Android: Telegram → Share → Long Loom)
-- [ ] `/scan` (mobile only): BarcodeDetector / `@zxing/browser`; hidden on desktop
+- [x] `/scan` (mobile only): BarcodeDetector / `@zxing/browser`; hidden on desktop (built 13 Dec; test on a phone)
 - [ ] If the probe passed: ~~who's trading + sell pressure~~ (done 13 Dec); copycats page + banner
 - [ ] Seeker Genesis Token badge (SIWS + `/api/sgt/verify`) — bonus
 - [ ] Abuse guards (AGENTS.md → Abuse cases): "we can't see linked wallets" line + timestamps on cards, receipts lead with now, "not an endorsement", signing explainer, per-wallet + per-chat limits
