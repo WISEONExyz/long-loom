@@ -106,13 +106,15 @@ export function SealPanel({ token, symbol, initial }: { token: string; symbol: s
       <p className="hint">Solana devnet · a seal records what the data said, not an endorsement.</p>
       <dialog ref={sheet} className="sheet" aria-labelledby="sheet-title"
         onClick={(e) => { if (e.target === sheet.current) sheet.current.close(); }}>
-        <SealSheet token={token} symbol={symbol} onClose={() => sheet.current?.close()} onSealed={setState} />
+        <SealSheet token={token} symbol={symbol} onSealed={setState}
+          onClose={() => sheet.current?.close()}
+          onReopen={() => { if (!sheet.current?.open) sheet.current?.showModal(); }} />
       </dialog>
     </section>
   );
 }
 
-function SealSheet({ token, symbol, onClose, onSealed }: { token: string; symbol: string; onClose: () => void; onSealed: (s: SealState) => void }) {
+function SealSheet({ token, symbol, onClose, onReopen, onSealed }: { token: string; symbol: string; onClose: () => void; onReopen: () => void; onSealed: (s: SealState) => void }) {
   const { publicKey, signMessage, connected } = useWallet();
   const { setVisible } = useWalletModal();
   const [caller, setCaller] = useState("");
@@ -124,7 +126,14 @@ function SealSheet({ token, symbol, onClose, onSealed }: { token: string; symbol
 
   async function seal() {
     setError(null);
-    if (!publicKey) { wantSign.current = true; setVisible(true); return; }
+    if (!publicKey) {
+      // The sheet is a modal <dialog> (browser top layer): the wallet picker would open behind it, unclickable.
+      // Close the sheet, show the picker, and reopen the sheet once the wallet connects.
+      wantSign.current = true;
+      onClose();
+      setVisible(true);
+      return;
+    }
     if (!signMessage) { setError("This wallet can't sign messages. Try Phantom, Solflare or Backpack."); return; }
     try {
       setPhase("preparing");
@@ -161,6 +170,7 @@ function SealSheet({ token, symbol, onClose, onSealed }: { token: string; symbol
   useEffect(() => {
     if (!wantSign.current || !connected) return;
     wantSign.current = false;
+    onReopen();
     const t = setTimeout(() => void seal(), 0); // after the wallet picker closes
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run once when the wallet connects
