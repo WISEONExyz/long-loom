@@ -12,6 +12,7 @@ import { SealButton, SealPanel } from "@/components/SealPanel";
 import { ShareButton } from "@/components/ShareButton";
 import { todaysCheck, type Check } from "@/lib/check";
 import { copycatSummary } from "@/lib/copycats";
+import { cachedTrackRecord } from "@/lib/trackRecord";
 import { poolToken } from "@/lib/coingecko";
 import { legendFor } from "@/lib/legend";
 import { usd, type Flag } from "@/lib/risk";
@@ -128,6 +129,8 @@ async function Reading({ params }: { params: PageProps<"/oracle/[token]">["param
             <a href="#legend">How to read it</a>
           </div>
         </article>
+
+        <Suspense fallback={null}><TrackRecordStrip level={verdict.level} /></Suspense>
 
         <article className="card c4 in">
           <h2 className="h3">If they sell</h2>
@@ -272,5 +275,42 @@ async function CopycatLine({ symbol, token }: { symbol: string; token: string })
       {c.others} other token{c.others > 1 ? "s are" : " is"} also called {symbol}{c.realIsListed ? "; this one is listed on CoinGecko" : ""}.{" "}
       <Link href={`/copycats?name=${encodeURIComponent(symbol)}`} style={{ color: "#FFE46D" }}>Is this the real one?</Link>
     </p>
+  );
+}
+
+const LEVEL_WORDS: Record<string, string> = { "High risk": "High-risk", Caution: "Caution", "Lower risk": "Lower-risk" };
+const sgn = (x: number) => `${x >= 0 ? "+" : "−"}${Math.abs(x) >= 100 ? Math.round(Math.abs(x)).toLocaleString("en") : Math.abs(x).toFixed(1)}%`;
+
+/** "How did past verdicts age?" Only from sealed receipts ≥ 24 h old; under 5 per level we say so and show nothing else. */
+async function TrackRecordStrip({ level }: { level: string }) {
+  const tr = await cachedTrackRecord().catch((e) => { console.error("track record", e); return null; });
+  if (!tr) return null;
+  return (
+    <article className="card c12 in" aria-labelledby="track-title">
+      <div className="row between">
+        <h2 id="track-title" className="h3">How did past verdicts age?</h2>
+        <span className="hint">From sealed readings at least {tr.minAgeHours} h old · then vs CoinGecko now</span>
+      </div>
+      <ul className="flags" style={{ marginTop: 12 }}>
+        {tr.levels.map((l) => (
+          <li key={l.level} style={l.level === level ? { background: "rgba(255,185,36,.16)", borderRadius: 12, padding: "6px 8px", margin: "0 -8px" } : undefined}>
+            <LevelPill level={l.level} />
+            <span>
+              <Link href={`/receipts?verdict=${encodeURIComponent(l.level)}`}>Past {LEVEL_WORDS[l.level]} verdicts: <strong>{l.count}</strong> sealed</Link>
+              {!l.enough ? (
+                <span className="hint"> · not enough sealed readings yet (needs {tr.minSample})</span>
+              ) : (
+                <>
+                  {l.medianPriceChangePct != null && <> · median price since <strong>{sgn(l.medianPriceChangePct)}</strong>{l.basis.price < l.count && <span className="hint"> ({l.basis.price} priced)</span>}</>}
+                  {l.poolGonePct != null && <> · <strong>{l.poolGonePct}%</strong> lost their pool</>}
+                  {l.holdersFallingPct != null && <> · <strong>{l.holdersFallingPct}%</strong> have fewer holders</>}
+                </>
+              )}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="hint" style={{ marginTop: 10 }}>Past results don&apos;t predict this token. “Lost their pool” means pools now hold under $1,000. Data by Coingecko API.</p>
+    </article>
   );
 }

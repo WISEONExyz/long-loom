@@ -12,6 +12,7 @@ export const ALIVE_USD = 1000;
 export interface Call {
   asset: string; token: string; symbol: string | null; date: string; verdict: string | null; callerLink: string | null;
   priceThen: number | null; priceNow: number | null; changePct: number | null; poolNow: number | null; alive: boolean | null;
+  holdersThen: number | null;
 }
 export interface CallerRecord {
   handle: string;
@@ -20,8 +21,8 @@ export interface CallerRecord {
   fetchedAt: string;
 }
 
-type Row = { asset: string; token: string; date: string; verdict: string | null; caller: string; caller_link: string | null; source_hash: string | null };
-type Snap = { source_hash: string; symbol: string | null; price: string | null };
+export type Row = { asset: string; token: string; date: string; verdict: string | null; caller: string; caller_link: string | null; source_hash: string | null };
+type Snap = { source_hash: string; symbol: string | null; price: string | null; holders: string | null };
 type Multi = { data?: { attributes: { address: string; price_usd: string | null; total_reserve_in_usd: string | null } }[] };
 
 export const median = (xs: number[]) => {
@@ -37,7 +38,7 @@ export async function thenVsNow(rows: Row[]): Promise<Call[]> {
   const snaps = new Map<string, Snap>();
   if (hashes.length) {
     const s = await db().from("snapshots")
-      .select("source_hash, symbol:raw->token->data->attributes->>symbol, price:raw->token->data->attributes->>price_usd")
+      .select("source_hash, symbol:raw->token->data->attributes->>symbol, price:raw->token->data->attributes->>price_usd, holders:raw->info->data->attributes->holders->>count")
       .in("source_hash", hashes);
     if (s.error) throw new Error(`Supabase snapshots failed: ${s.error.message}`);
     for (const x of (s.data ?? []) as unknown as Snap[]) snaps.set(x.source_hash, x);
@@ -65,6 +66,7 @@ export async function thenVsNow(rows: Row[]): Promise<Call[]> {
       priceThen: then, priceNow,
       changePct: then && priceNow != null ? ((priceNow - then) / then) * 100 : null,
       poolNow: n?.pool ?? null,
+      holdersThen: snap?.holders != null ? Number(snap.holders) : null,
       // a token CoinGecko no longer returns at all counts as gone
       alive: n ? (n.pool ?? 0) >= ALIVE_USD : answered.has(r.token) ? false : null,
     };

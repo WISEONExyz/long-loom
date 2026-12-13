@@ -30,7 +30,7 @@ Judged on: usefulness · CoinGecko data at work · execution (runs from the READ
 - [x] `src/lib/rpc.ts`: authorities + Token-2022 extensions (mainnet; public RPC until `SOLANA_MAINNET_RPC_URL` is set)
 - [x] `src/lib/risk.ts` + test with AVA numbers (`npm run test:risk`); `GET /api/reading/[token]`
 - [x] Layout (wallet button comes with the wallet adapter): desktop top bar (Check · Watch · Receipts · Account, ⌘K, wallet) and phone bottom tabs; "Data by Coingecko API" footer; tokens + fonts
-- [x] `/oracle/[token]` (copycats line done 13 Dec; track record later) desktop bento + phone verdict (3, 3b): verdict, cloth, if they sell, red flags (authorities, concentration, sells, pool age, turnover), safe size, still alive?, who's trading? ("coming soon" until wired), legend; OG image
+- [x] `/oracle/[token]` (copycats line + track record strip done 13 Dec) desktop bento + phone verdict (3, 3b): verdict, cloth, if they sell, red flags (authorities, concentration, sells, pool age, turnover), safe size, still alive?, who's trading? ("coming soon" until wired), legend; OG image
 - [x] Ways in (name search → copycats done 13 Dec; DexScreener pool links resolve to the token): paste/search (addresses, `solana:` URIs, pump.fun/DexScreener/Solscan links), paste-from-clipboard button, ⌘K palette (desktop)
 - [x] Home `/` (desktop + phone welcome); example tokens show today's live verdict (bot section once the bot exists)
 - [x] Motion + vibration, all off under reduced motion
@@ -60,7 +60,7 @@ Judged on: usefulness · CoinGecko data at work · execution (runs from the READ
 - [ ] Every page checked at 390 px and 1440 px; keyboard and screen reader basics
 - [ ] Seal 5–10 real calls (with callers + links) and add a few witnesses so receipts have content
 - [ ] **"How did past verdicts age?"** strip on the Reading page + `/api/track-record` (from sealed receipts: then vs now per verdict level; small sample shown honestly)
-- [ ] README: what it is, live URL, bot link, setup, **How Coingecko API is used**, **How Solana is used** (wallet-signed seals, Metaplex Core, on-chain recipe, devnet, SGT), tested wallets, built from 7 Dec; test from a clean clone
+- [x] README (rewritten 13 Dec; clean-clone test still to do): what it is, live URL, bot link, setup, **How Coingecko API is used**, **How Solana is used** (wallet-signed seals, Metaplex Core, on-chain recipe, devnet, SGT), tested wallets, built from 7 Dec; test from a clean clone
 - [ ] **Demo video under 3 minutes**, public link:
   1. Group chat: an address is dropped → the bot replies "High risk" / or share it to Long Loom on a phone (25s)
   2. Verdict: top 10 hold 70.6%, 6× the pool, authorities, sells, safe size; the cloth explained (40s)

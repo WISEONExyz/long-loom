@@ -38,8 +38,11 @@ function minted() {
   return db().from("mints").select(COLS).eq("status", "minted").eq("cluster", cluster()).not("asset", "is", null);
 }
 
-export async function latestSeals(limit = 12): Promise<ReceiptItem[]> {
-  const r = await minted().order("created_at", { ascending: false }).limit(limit);
+export async function latestSeals(limit = 12, verdict?: string, olderThanHours?: number): Promise<ReceiptItem[]> {
+  let q = minted();
+  if (verdict) q = q.eq("verdict", verdict);
+  if (olderThanHours) q = q.lte("created_at", new Date(Date.now() - olderThanHours * 3_600_000).toISOString());
+  const r = await q.order("created_at", { ascending: false }).limit(limit);
   if (r.error) throw new Error(`Supabase latest seals failed: ${r.error.message}`);
   return withSymbols(r.data as MintRow[]);
 }
