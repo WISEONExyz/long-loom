@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { useWalletModal } from "@solana/wallet-adapter-react-ui";
 import { useEffect, useState } from "react";
@@ -61,7 +62,7 @@ export function MyReceipts() {
         {mine && tab === "callers" && (
           mine.callers.length === 0
             ? <p className="muted">When you seal a reading with a caller&apos;s handle, they show up here.</p>
-            : <ul className="flags">{mine.callers.map((c) => <li key={c.caller}><span className="ic" aria-hidden="true" style={{ background: "#F4D6A0" }}>@</span><span><strong>@{c.caller}</strong> · {c.count} sealed</span></li>)}</ul>
+            : <ul className="flags">{mine.callers.map((c) => <li key={c.caller}><span className="ic" aria-hidden="true" style={{ background: "#F4D6A0" }}>@</span><span><Link href={`/caller/${c.caller}`}><strong>@{c.caller}</strong></Link> · {c.count} sealed</span></li>)}</ul>
         )}
       </div>
     </section>

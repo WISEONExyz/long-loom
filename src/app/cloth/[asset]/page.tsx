@@ -167,7 +167,7 @@ async function Receipt({ params }: { params: PageProps<"/cloth/[asset]">["params
               <li>
                 <span className="ic" aria-hidden="true" style={{ background: "#F4D6A0" }}>@</span>
                 <span>
-                  {sig.caller ? <>Called by <strong>@{sig.caller}</strong></> : "Source"}
+                  {sig.caller ? <>Called by <Link href={`/caller/${sig.caller}`}><strong>@{sig.caller}</strong></Link> · <Link href={`/caller/${sig.caller}`}>their record</Link></> : "Source"}
                   {sig.callerLink && <> · <a href={sig.callerLink} target="_blank" rel="noopener noreferrer nofollow ugc">source post</a></>}
                 </span>
               </li>
