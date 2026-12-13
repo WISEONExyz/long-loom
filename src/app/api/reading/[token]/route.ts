@@ -1,3 +1,4 @@
+import { copycatSummary } from "@/lib/copycats";
 import { todaysCheck } from "@/lib/check";
 import { ReadingError } from "@/lib/today";
 
@@ -20,7 +21,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ token: 
       safeSizeUsd: c.risk.safeSizeUsd,
       pulse: c.risk.pulse,
       trading: c.risk.trading,
-      copycats: null, // not built yet
+      copycats: await copycatSummary(c.metrics.symbol, token),
       images: { card: `/api/preview/${token}` },
       attribution: "Data by Coingecko API",
     };

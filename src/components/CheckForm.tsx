@@ -19,6 +19,14 @@ export function CheckForm({ initial = "", autoFocus = false, onDone }: { initial
   function go(text: string) {
     const address = findAddress(text);
     if (!address) {
+      const name = text.trim().replace(/^\$/, "");
+      if (/^[\p{L}\p{N} ._-]{1,32}$/u.test(name)) {
+        // a name or ticker, not an address: show every token called that
+        setError(null);
+        onDone?.();
+        router.push(`/copycats?name=${encodeURIComponent(name)}`);
+        return;
+      }
       setError(text.trim()
         ? "No Solana address in that. Paste the token's address or a pump.fun, DexScreener or Solscan link."
         : "Paste a token address first.");
@@ -50,7 +58,7 @@ export function CheckForm({ initial = "", autoFocus = false, onDone }: { initial
           style={{ flex: "1 1 320px" }}
           value={value}
           onChange={(e) => { setValue(e.target.value); setError(null); }}
-          placeholder="Paste a Solana address or a pump.fun link"
+          placeholder="Paste an address or link, or type a name"
           autoComplete="off" autoCapitalize="off" spellCheck={false} autoFocus={autoFocus}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${id}-err` : `${id}-hint`}

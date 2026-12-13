@@ -11,6 +11,7 @@ import { FlagIcon, LevelPill } from "@/components/risk-ui";
 import { SealButton, SealPanel } from "@/components/SealPanel";
 import { ShareButton } from "@/components/ShareButton";
 import { todaysCheck, type Check } from "@/lib/check";
+import { copycatSummary } from "@/lib/copycats";
 import { poolToken } from "@/lib/coingecko";
 import { legendFor } from "@/lib/legend";
 import { usd, type Flag } from "@/lib/risk";
@@ -109,6 +110,7 @@ async function Reading({ params }: { params: PageProps<"/oracle/[token]">["param
             <Link className="btn line" href={`/watch?token=${token}`}><IconBell size={18} />Watch</Link>
             <ShareButton title={`${m.symbol}: ${verdict.level} · Long Loom`} />
           </div>
+          <Suspense fallback={null}><CopycatLine symbol={m.symbol} token={token} /></Suspense>
         </VerdictCard>
 
         <article className="card c5 in" style={{ padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>
@@ -258,5 +260,17 @@ function Weaving() {
       </div>
       <p className="muted" aria-live="polite">Weaving today&apos;s verdict from CoinGecko data…</p>
     </div>
+  );
+}
+
+async function CopycatLine({ symbol, token }: { symbol: string; token: string }) {
+  const c = await copycatSummary(symbol, token);
+  if (!c || c.others === 0) return null;
+  return (
+    <p style={{ marginTop: 16, fontSize: 15 }}>
+      <span className="ic" aria-hidden="true" style={{ background: "#FFB924", color: "#2B1A12", display: "inline-grid", marginRight: 8 }}>!</span>
+      {c.others} other token{c.others > 1 ? "s are" : " is"} also called {symbol}{c.realIsListed ? "; this one is listed on CoinGecko" : ""}.{" "}
+      <Link href={`/copycats?name=${encodeURIComponent(symbol)}`} style={{ color: "#FFE46D" }}>Is this the real one?</Link>
+    </p>
   );
 }

@@ -13,7 +13,7 @@ export { SOLANA_ADDRESS };
 export type RawBundle = { token: RawToken; info: RawInfo; top: RawTopHolders; chart: RawHoldersChart; hourly: RawOhlcv };
 export interface Source { fetchedAt: string; hash: string; raw: RawBundle }
 
-async function cg<T>(path: string, revalidate = 300): Promise<T> {
+export async function cg<T>(path: string, revalidate = 300): Promise<T> {
   const key = process.env.CG_API_KEY;
   if (!key) throw new Error("CG_API_KEY is not set");
   const res = await fetch(BASE + path, {

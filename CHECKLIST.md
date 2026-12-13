@@ -30,8 +30,8 @@ Judged on: usefulness · CoinGecko data at work · execution (runs from the READ
 - [x] `src/lib/rpc.ts`: authorities + Token-2022 extensions (mainnet; public RPC until `SOLANA_MAINNET_RPC_URL` is set)
 - [x] `src/lib/risk.ts` + test with AVA numbers (`npm run test:risk`); `GET /api/reading/[token]`
 - [x] Layout (wallet button comes with the wallet adapter): desktop top bar (Check · Watch · Receipts · Account, ⌘K, wallet) and phone bottom tabs; "Data by Coingecko API" footer; tokens + fonts
-- [x] `/oracle/[token]` (copycats banner + track record later) desktop bento + phone verdict (3, 3b): verdict, cloth, if they sell, red flags (authorities, concentration, sells, pool age, turnover), safe size, still alive?, who's trading? ("coming soon" until wired), legend; OG image
-- [x] Ways in (name search → copycats later; DexScreener pool links resolve to the token): paste/search (addresses, `solana:` URIs, pump.fun/DexScreener/Solscan links), paste-from-clipboard button, ⌘K palette (desktop)
+- [x] `/oracle/[token]` (copycats line done 13 Dec; track record later) desktop bento + phone verdict (3, 3b): verdict, cloth, if they sell, red flags (authorities, concentration, sells, pool age, turnover), safe size, still alive?, who's trading? ("coming soon" until wired), legend; OG image
+- [x] Ways in (name search → copycats done 13 Dec; DexScreener pool links resolve to the token): paste/search (addresses, `solana:` URIs, pump.fun/DexScreener/Solscan links), paste-from-clipboard button, ⌘K palette (desktop)
 - [x] Home `/` (desktop + phone welcome); example tokens show today's live verdict (bot section once the bot exists)
 - [x] Motion + vibration, all off under reduced motion
 - [ ] Twi speaker has checked every name/meaning in `reading.ts`
@@ -53,7 +53,7 @@ Judged on: usefulness · CoinGecko data at work · execution (runs from the READ
 
 - [x] PWA: manifest, icons, install prompt on mobile, **share target `/share`** (built 13 Dec; Android share-sheet test still to do on a phone) (test on Android: Telegram → Share → Long Loom)
 - [x] `/scan` (mobile only): BarcodeDetector / `@zxing/browser`; hidden on desktop (built 13 Dec; test on a phone)
-- [ ] If the probe passed: ~~who's trading + sell pressure~~ (done 13 Dec); copycats page + banner
+- [x] If the probe passed: ~~who's trading + sell pressure~~ (done 13 Dec); copycats page + banner
 - [ ] Seeker Genesis Token badge (SIWS + `/api/sgt/verify`) — bonus
 - [ ] Abuse guards (AGENTS.md → Abuse cases): "we can't see linked wallets" line + timestamps on cards, receipts lead with now, "not an endorsement", signing explainer, per-wallet + per-chat limits
 - [ ] Bad input handled kindly: no address in shared text, unknown token, USDC/SOL, wallet declined, offline
