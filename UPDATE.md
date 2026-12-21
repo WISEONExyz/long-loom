@@ -25,10 +25,10 @@ One Long Loom, two chains. **No fork.** Every feature works on Solana and Base, 
 
 ## Phase 0 — check before building (≤ 1 hour)
 
-- [ ] **Holder data on Base:** CoinGecko posted a notice about removing holder data from more networks. Call `/onchain/networks/base/tokens/{address}/info` and `/top_holders` and `/holders_chart?days=7` on 3–5 live Base tokens (one trending, one brand-new, one established). Record which fields come back (holders count, top-10 %, developer %, LP label on holders, any security fields). **If top holders don't work on Base, stop and tell the owner** — the verdict depends on it.
-- [ ] `new_pools` and `trending_pools` for `network=base` return base tokens with liquidity and pool creation time.
-- [ ] Base token info: note any security / honeypot / tax fields CoinGecko returns (use them if present).
-- [ ] Write findings into `docs/base-probe.md`.
+- [x] **Holder data on Base:** CoinGecko posted a notice about removing holder data from more networks. Call `/onchain/networks/base/tokens/{address}/info` and `/top_holders` and `/holders_chart?days=7` on 3–5 live Base tokens (one trending, one brand-new, one established). Record which fields come back (holders count, top-10 %, developer %, LP label on holders, any security fields). **If top holders don't work on Base, stop and tell the owner** — the verdict depends on it.
+- [x] `new_pools` and `trending_pools` for `network=base` return base tokens with liquidity and pool creation time.
+- [x] Base token info: note any security / honeypot / tax fields CoinGecko returns (use them if present).
+- [x] Write findings into `docs/base-probe.md`.
 
 ## Phase 1 — chain as a first-class idea (shared core)
 
@@ -102,7 +102,7 @@ Follow the "existing app" guide on docs.base.org (MiniKit / mini app SDK). Expec
 
 ## Order of work and checklist
 
-- [ ] Phase 0 probe → `docs/base-probe.md` (stop if Base holder data is missing)
+- [x] Phase 0 probe → `docs/base-probe.md` (stop if Base holder data is missing)
 - [ ] Branch `multichain`, Vercel preview working
 - [ ] Phase 1: `chains.ts`, chain-aware CoinGecko helpers, new routes + redirects, chain switch, `003_multichain.sql`; **all Solana checks still pass**
 - [ ] Phase 2: Base RPC checks + verdict on a few real Base tokens (screenshot them for the README)
