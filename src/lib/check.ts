@@ -1,7 +1,8 @@
 import "server-only";
 import { isPoolLabel, type Chain } from "./chains";
 import { fetchMarket } from "./coingecko";
-import { assess, type Authorities, type Holder } from "./risk";
+import { assess, type Authorities, type Contract, type Holder } from "./risk";
+import { getContractInfo } from "./evm";
 import { getMintInfo } from "./rpc";
 import { todaysReading } from "./today";
 
@@ -14,12 +15,22 @@ const yesNo = (v: string | null | undefined): Authorities["mint"] =>
  * Throws ReadingError (from todaysReading) when there is no reading at all.
  */
 export async function todaysCheck(token: string, chain: Chain = "solana") {
-  const [reading, market, mint] = await Promise.all([
+  const [reading, market, mint, contractInfo] = await Promise.all([
     todaysReading(token, chain),
     fetchMarket(token, chain),
-    chain === "solana" ? getMintInfo(token) : Promise.resolve(null), // Base contract checks come with the EVM RPC (Phase 2)
+    chain === "solana" ? getMintInfo(token) : Promise.resolve(null),
+    chain === "base" ? getContractInfo(token) : Promise.resolve(null),
   ]);
   const info = reading.raw.info.data?.attributes;
+  // Base: the contract's powers from the RPC, the honeypot field from CoinGecko ("unknown" stays unknown)
+  const contract: Contract | undefined = chain === "base"
+    ? {
+        owner: contractInfo?.owner ?? null,
+        upgradeable: contractInfo?.upgradeable ?? null,
+        mintFunction: contractInfo?.mintFunction ?? null,
+        honeypot: typeof info?.is_honeypot === "boolean" ? info.is_honeypot : null,
+      }
+    : undefined;
 
   let authorities: Authorities = {
     mint: yesNo(info?.mint_authority),
@@ -47,7 +58,7 @@ export async function todaysCheck(token: string, chain: Chain = "solana") {
       valueUsd: h.value != null && Number.isFinite(parseFloat(h.value)) ? parseFloat(h.value) : null,
     }));
 
-  const risk = assess({ metrics: reading.metrics, holders, authorities, pool: market.pool, trades: market.trades, now: new Date() });
+  const risk = assess({ metrics: reading.metrics, holders, authorities, contract, pool: market.pool, trades: market.trades, now: new Date() });
   return { ...reading, holders, authorities, pool: market.pool, risk };
 }
 

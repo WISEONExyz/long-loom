@@ -105,7 +105,7 @@ Follow the "existing app" guide on docs.base.org (MiniKit / mini app SDK). Expec
 - [x] Phase 0 probe → `docs/base-probe.md` (stop if Base holder data is missing)
 - [x] Branch `multichain`, Vercel preview working (22 Dec: preview build green)
 - [x] Phase 1: `chains.ts`, chain-aware CoinGecko helpers, new routes + redirects, chain switch, `003_multichain.sql`; **all Solana checks still pass** (22 Dec: tsc, check:recipe, test:chains, test:risk, test:watch, build pass; Solana cloths byte-identical to main. test:mint passes on devnet; 003 run in Supabase, chain column on all six tables)
-- [ ] Phase 2: Base RPC checks + verdict on a few real Base tokens (screenshot them for the README)
+- [x] Phase 2: Base RPC checks + verdict on a few real Base tokens (screenshot them for the README) (22 Dec: DEGEN, BRETT, AERO, QUADRA, USDC checked; screenshots in `docs/screens/`)
 - [ ] Phase 3: `LongLoomReceipts` deployed on Base Sepolia; seal + receipt + witness work with Coinbase Smart Wallet and MetaMask
 - [ ] Phase 4: mini app manifest + embeds + ready call; tested in the Base App preview tool; owner signs the account association
 - [ ] Phase 5: `KentePacks` deployed on Base Sepolia (funded for Entropy fees); rip → draw → call → settle works end to end; paymaster sponsoring on

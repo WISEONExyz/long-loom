@@ -30,6 +30,16 @@ export interface Authorities {
   transferFeePct: number | null;
 }
 
+/** EVM tokens (Base): read from the contract, plus CoinGecko's honeypot field. Each null = not checked. */
+export interface Contract {
+  owner: "active" | "renounced" | "none" | null;
+  upgradeable: boolean | null;
+  /** a mint(address,uint256) entry point in the code: a heuristic */
+  mintFunction: boolean | null;
+  /** CoinGecko is_honeypot: true / false; null when it says "unknown" or nothing */
+  honeypot: boolean | null;
+}
+
 export interface Pool {
   address: string;
   createdAt: string | null;
@@ -47,6 +57,8 @@ export interface RiskInput {
   metrics: TokenMetrics;
   holders: Holder[];
   authorities: Authorities;
+  /** set for EVM chains: replaces the Solana mint/freeze authority flags */
+  contract?: Contract;
   pool: Pool | null;
   /** recent trades of the top pool, any order; null when unavailable */
   trades: Trade[] | null;
@@ -106,13 +118,16 @@ export function assess(input: RiskInput): Risk {
   const cg: FlagSource = "coingecko";
   const add = (id: string, status: FlagStatus, text: string, source: FlagSource = cg) => flags.push({ id, status, text, source });
 
-  // Authorities
+  if (input.contract) evmFlags(input.contract, add);
+  // Authorities (Solana)
+  else {
   add("mint_authority", a.mint === "active" ? "fail" : a.mint === "revoked" ? "pass" : "unknown",
     a.mint === "active" ? "The creator can print more" : a.mint === "revoked" ? "No one can print more" : "Can the creator print more? Not enough data", a.source);
   add("freeze_authority", a.freeze === "active" ? "fail" : a.freeze === "revoked" ? "pass" : "unknown",
     a.freeze === "active" ? "The creator can freeze your tokens" : a.freeze === "revoked" ? "No one can freeze your tokens" : "Can the creator freeze tokens? Not enough data", a.source);
   if (a.permanentDelegate) add("permanent_delegate", "fail", "Someone can move your tokens", "rpc");
   if (a.transferFeePct != null && a.transferFeePct > 0) add("transfer_fee", "warn", `${pct(a.transferFeePct)} fee on every transfer`, "rpc");
+  }
 
   // Concentration
   const top10Known = holders.length > 0 || m.top10ExLpPct > 0;
@@ -167,7 +182,24 @@ export function assess(input: RiskInput): Risk {
   };
 }
 
-const HIGH = new Set(["mint_authority", "freeze_authority", "permanent_delegate", "top10", "biggest_wallet", "developer", "sell_pressure"]);
+/** Base: the contract's powers. A missing reading is "unknown", never a pass. */
+function evmFlags(c: Contract, add: (id: string, status: FlagStatus, text: string, source?: FlagSource) => void) {
+  add("owner", c.owner === "active" ? "fail" : c.owner == null ? "unknown" : "pass",
+    c.owner === "active" ? "The creator still controls the contract" : c.owner === "renounced" ? "Ownership renounced"
+      : c.owner === "none" ? "The contract has no owner" : "Does the creator still control the contract? Not enough data", "rpc");
+  add("upgradeable", c.upgradeable == null ? "unknown" : c.upgradeable ? "warn" : "pass",
+    c.upgradeable == null ? "Can the contract's code be swapped? Not enough data"
+      : c.upgradeable ? "The contract can be swapped for new code" : "The contract's code can't be swapped", "rpc");
+  add("mint_function", c.mintFunction == null ? "unknown" : c.mintFunction ? "warn" : "pass",
+    c.mintFunction == null ? "Can more be printed? Not enough data"
+      : c.mintFunction ? "There may be a way to print more (a code check, not proof)" : "No standard mint function in the code", "rpc");
+  add("honeypot", c.honeypot == null ? "unknown" : c.honeypot ? "fail" : "pass",
+    c.honeypot == null ? "Can you sell it? Not enough data" : c.honeypot ? "CoinGecko flags it as a honeypot: you may not be able to sell" : "CoinGecko found no honeypot");
+  // CoinGecko returns no tax or blacklist fields for Base (probe, 21 Dec), so we can't check them
+  add("tax_blacklist", "unknown", "Sell tax or blacklist: not enough data");
+}
+
+const HIGH = new Set(["mint_authority", "freeze_authority", "permanent_delegate", "owner", "honeypot", "top10", "biggest_wallet", "developer", "sell_pressure"]);
 
 export function verdictOf(flags: Flag[]): Risk["verdict"] {
   const fails = flags.filter((f) => f.status === "fail");

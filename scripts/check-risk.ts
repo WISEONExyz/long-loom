@@ -61,3 +61,24 @@ assert.equal(safeSize(0), null);
 const dust = assess({ ...ava, trades: Array.from({ length: 10 }, (_, i) => ({ kind: "sell" as const, usd: 50, wallet: `w${i}`, at: ago(i + 1) })) });
 assert.equal(dust.flags.find((f) => f.id === "sell_pressure")!.status, "unknown");
 console.log("✓ verdict rules");
+
+// Base (EVM): contract flags replace the Solana authority flags
+const calm = { ...ava, metrics: { ...ava.metrics, top10ExLpPct: 20, volume24hUsd: 500_000 }, holders: [{ address: "x", label: null, pct: 2, valueUsd: 100 }],
+  trades: Array.from({ length: 10 }, (_, i) => ({ kind: i % 2 ? "sell" as const : "buy" as const, usd: 500, wallet: `w${i}`, at: ago(i + 1) })) };
+const evm = (c: Partial<NonNullable<RiskInput["contract"]>>) =>
+  assess({ ...calm, contract: { owner: "renounced", upgradeable: false, mintFunction: false, honeypot: false, ...c } });
+const clean = evm({});
+const ids = clean.flags.map((f) => f.id);
+assert.ok(!ids.includes("mint_authority") && !ids.includes("freeze_authority"), "no Solana authority flags on Base");
+assert.ok(["owner", "upgradeable", "mint_function", "honeypot", "tax_blacklist"].every((id) => ids.includes(id)));
+assert.equal(clean.flags.find((f) => f.id === "tax_blacklist")!.status, "unknown"); // never checked → never ✓
+assert.equal(clean.verdict.level, "Lower risk");
+assert.equal(evm({ owner: "active" }).verdict.level, "High risk");
+assert.equal(evm({ honeypot: true }).verdict.level, "High risk");
+assert.equal(evm({ upgradeable: true }).verdict.level, "Lower risk"); // one warn
+assert.equal(evm({ upgradeable: true, mintFunction: true }).verdict.level, "Caution"); // two warns
+const blind = evm({ owner: null, upgradeable: null, mintFunction: null, honeypot: null });
+assert.ok(["owner", "upgradeable", "mint_function", "honeypot"].every((id) => blind.flags.find((f) => f.id === id)!.status === "unknown"));
+assert.equal(clean.flags.find((f) => f.id === "owner")!.source, "rpc");
+assert.equal(clean.flags.find((f) => f.id === "honeypot")!.source, "coingecko");
+console.log("✓ Base contract flags");
