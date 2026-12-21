@@ -50,7 +50,7 @@ Other labels seen: `Voting Escrow` (AERO, 90.2%: locked veAERO), `Voter`, `Found
 
 Consequences:
 1. **Base needs its own pool-label matcher** (`LP`, `PoolManager`, `… AMM …`, likely `Slipstream`/`CL` pools too; extend as we see them). Keep the Solana path at exactly `"LP"` so Solana cloths don't change.
-2. **Locked or protocol contracts count as wallets.** AERO's top-10 ex-LP is ~91% because of Voting Escrow, so it would be "High risk" and so would the "biggest wallet > pool" check. That's honest by our rules (one contract holds 90%), but the owner should decide whether labelled contracts like `Voting Escrow` / `OtcVesting` get a note ("a locking contract, not a person") instead of a fail. **Decision needed before Phase 2.**
+2. **Locked or protocol contracts count as wallets.** AERO's top-10 ex-LP is ~91% because of Voting Escrow, so it would be "High risk" and so would the "biggest wallet > pool" check. That's honest by our rules (one contract holds 90%). **Decided (21 Dec): labelled locking/vesting contracts (`Voting Escrow`, `OtcVesting`, …) count like any other holder and still fail.** Only pool labels are excluded. The holder's label may be shown next to it, but it never changes the flag.
 
 ## Brand-new tokens
 
