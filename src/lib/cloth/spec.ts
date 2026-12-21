@@ -47,7 +47,8 @@ export function blocksFor(volume: number, liquidity: number): number {
 }
 
 export function buildSpec(m: TokenMetrics, dateKey: string): ClothSpec {
-  const seed = `${m.address}:${dateKey}`;
+  // Solana keeps its original seed, so every Solana cloth (sealed or not) weaves exactly as before.
+  const seed = m.chain ? `${m.chain}:${m.address}:${dateKey}` : `${m.address}:${dateKey}`;
   const rng = seedrandom(seed);
   const strips = stripsFor(m.holders);
   const mood = moodOf(m.change24hPct);

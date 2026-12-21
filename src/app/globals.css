@@ -152,6 +152,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
   .grid > * { grid-column: auto !important; }
   .card { border-radius: 20px; padding: 18px; }
   .mcol { flex-direction: column !important; align-items: stretch !important; }
+  .mcol > .input { flex: none !important; } /* its desktop flex-basis would otherwise become a 320px height */
   .mfull { width: 100%; }
   .foot { padding: 16px; flex-direction: column; }
   .sheet { width: 100vw; max-width: 100vw; margin: auto 0 0; max-height: 92vh; overflow-y: auto; }
@@ -169,6 +170,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 label.btn:has(input:focus-visible) { outline: 3px solid #1E4A93; outline-offset: 2px; }
+
+/* Solana / Base switch: two real radio buttons styled as one segmented pill (44px targets) */
+.chainswitch { display: inline-flex; border: 1px solid rgba(94, 48, 35, .14); border-radius: 999px; padding: 3px; margin: 0; background: #FFFBF2; }
+.chainswitch label { position: relative; display: inline-grid; place-items: center; min-height: 44px; min-width: 72px; padding: 0 14px; border-radius: 999px; cursor: pointer; font: 600 14px var(--font-inter), sans-serif; color: #5E3023; }
+.chainswitch input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.chainswitch label:has(input:checked) { background: #2B1A12; color: #FFF5E1; }
+.chainswitch label:has(input:focus-visible) { outline: 3px solid #1E4A93; outline-offset: 2px; }
+.chainbadge { display: inline-flex; align-items: center; min-height: 24px; padding: 0 10px; border-radius: 999px; background: #2B1A12; color: #FFF5E1; font: 700 12px var(--font-inter), sans-serif; }
 
 /* "new version" bar: above the phone tabs, bottom-right on desktop */
 .updatebar { position: fixed; z-index: 60; left: 16px; right: 16px; bottom: calc(86px + env(safe-area-inset-bottom)); display: flex; gap: 12px; align-items: center; justify-content: space-between;

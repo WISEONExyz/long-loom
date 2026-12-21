@@ -1,3 +1,4 @@
+import { isPoolLabel, type Chain } from "../chains";
 import type { TokenMetrics } from "./types";
 
 // Raw response shapes (only the fields we use), confirmed by the 7 Dec probe.
@@ -25,13 +26,14 @@ export function changeFromCandles(list: [number, number, number, number, number,
 export function toMetrics(
   address: string,
   raw: { token: RawToken; info: RawInfo; top: RawTopHolders; chart: RawHoldersChart; hourly: RawOhlcv },
+  chain: Chain = "solana",
 ): TokenMetrics {
   const ta = raw.token.data?.attributes ?? {};
   const ia = raw.info.data?.attributes ?? {};
   const list = raw.top.data?.attributes?.holders ?? [];
 
-  const lpPct = list.filter((h) => h.label === "LP").reduce((s, h) => s + (num(h.percentage) ?? 0), 0);
-  const nonLp = list.filter((h) => h.label !== "LP").map((h) => num(h.percentage) ?? 0);
+  const lpPct = list.filter((h) => isPoolLabel(chain, h.label)).reduce((s, h) => s + (num(h.percentage) ?? 0), 0);
+  const nonLp = list.filter((h) => !isPoolLabel(chain, h.label)).map((h) => num(h.percentage) ?? 0);
   const top10All = num(ia.holders?.distribution_percentage?.top_10) ?? list.reduce((s, h) => s + (num(h.percentage) ?? 0), 0);
 
   const pts = raw.chart.data?.attributes?.token_holders_list ?? [];
@@ -44,6 +46,7 @@ export function toMetrics(
   }
 
   return {
+    ...(chain === "solana" ? {} : { chain }),
     address,
     symbol: ta.symbol ?? "???",
     name: ta.name,

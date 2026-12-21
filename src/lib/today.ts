@@ -3,7 +3,7 @@ import { weave } from "./cloth";
 import { toMetrics } from "./cloth/metrics";
 import { freeze, utcDay } from "./cloth/recipe";
 import type { TokenMetrics } from "./cloth/types";
-import { isSolanaAddress } from "./address";
+import { CHAIN, isAddressOn, type Chain } from "./chains";
 import { getTokenMetrics, type RawBundle } from "./coingecko";
 import { db } from "./supabase";
 
@@ -18,8 +18,8 @@ export class ReadingError extends Error {
  * so the page, the preview card and the sealed cloth all agree.
  * If CoinGecko is unavailable, falls back to the latest stored snapshot (stale = true).
  */
-export async function todaysReading(token: string) {
-  if (!isSolanaAddress(token)) throw new ReadingError("bad_address", "Not a Solana address");
+export async function todaysReading(token: string, chain: Chain = "solana") {
+  if (!isAddressOn(chain, token)) throw new ReadingError("bad_address", `Not a ${CHAIN[chain].name} address`);
   const date = utcDay();
   let metrics: TokenMetrics;
   let fetchedAt: string | null = null;
@@ -27,7 +27,7 @@ export async function todaysReading(token: string) {
   let stale = false;
 
   try {
-    const live = await getTokenMetrics(token);
+    const live = await getTokenMetrics(token, chain);
     metrics = freeze(live.metrics, date, live.source).metrics;
     fetchedAt = live.source.fetchedAt;
     raw = live.source.raw;
@@ -39,15 +39,16 @@ export async function todaysReading(token: string) {
       const missing = /no on-chain data|CoinGecko 404/.test(message);
       throw new ReadingError(missing ? "no_data" : "unavailable", message);
     }
-    metrics = freeze(toMetrics(token, snapshot.raw), date).metrics;
+    metrics = freeze(toMetrics(token, snapshot.raw, chain), date).metrics;
     fetchedAt = snapshot.fetchedAt;
     raw = snapshot.raw;
     stale = true;
   }
 
-  return { date, metrics, fetchedAt, stale, raw, ...weave(metrics, date) };
+  return { chain, date, metrics, fetchedAt, stale, raw, ...weave(metrics, date) };
 }
 
+// Token addresses can't collide across chains (base58 vs 0x…), so the token alone finds the snapshot.
 async function latestSnapshot(token: string): Promise<{ raw: RawBundle; fetchedAt: string } | null> {
   try {
     const { data, error } = await db()

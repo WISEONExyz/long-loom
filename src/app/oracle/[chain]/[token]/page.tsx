@@ -13,15 +13,27 @@ import { ShareButton } from "@/components/ShareButton";
 import { todaysCheck, type Check } from "@/lib/check";
 import { copycatSummary } from "@/lib/copycats";
 import { cachedTrackRecord } from "@/lib/trackRecord";
+import { CHAIN, isChain, normalizeAddress, oraclePath, previewPath, type Chain } from "@/lib/chains";
 import { poolToken } from "@/lib/coingecko";
 import { legendFor } from "@/lib/legend";
 import { usd, type Flag } from "@/lib/risk";
 import { todaysSeal, type SealState } from "@/lib/seal";
 import { ReadingError, type ReadingProblem } from "@/lib/today";
 
-export async function generateMetadata({ params }: PageProps<"/oracle/[token]">): Promise<Metadata> {
-  const { token } = await params;
-  const image = { url: `/api/preview/${token}`, width: 600, height: 1000, alt: "Today's Kente cloth and verdict for this token" };
+type Params = PageProps<"/oracle/[chain]/[token]">["params"];
+
+/** null when the chain segment isn't one we support; the token is normalised (Base addresses are lowercase). */
+async function route(params: Params): Promise<{ chain: Chain; token: string } | null> {
+  const { chain, token } = await params;
+  if (!isChain(chain)) return null;
+  return { chain, token: normalizeAddress(chain, decodeURIComponent(token)) };
+}
+
+export async function generateMetadata({ params }: PageProps<"/oracle/[chain]/[token]">): Promise<Metadata> {
+  const r = await route(params);
+  if (!r) return { title: "Unknown chain" };
+  const { chain, token } = r;
+  const image = { url: previewPath(chain, token), width: 600, height: 1000, alt: "Today's Kente cloth and verdict for this token" };
   return {
     title: "Today's verdict",
     openGraph: { title: "Today's verdict · Long Loom", images: [image] },
@@ -29,7 +41,7 @@ export async function generateMetadata({ params }: PageProps<"/oracle/[token]">)
   };
 }
 
-export default function OraclePage({ params }: PageProps<"/oracle/[token]">) {
+export default function OraclePage({ params }: PageProps<"/oracle/[chain]/[token]">) {
   return (
     <div className="stack" style={{ gap: 20 }}>
       <div className="card" style={{ padding: 16 }}>
@@ -47,32 +59,46 @@ const ORDER: Record<Flag["status"], number> = { fail: 0, warn: 1, unknown: 2, pa
 const dayLabel = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 const pct = (n: number) => `${n >= 10 ? Math.round(n) : n.toFixed(1)}%`;
 
-async function Reading({ params }: { params: PageProps<"/oracle/[token]">["params"] }) {
-  const { token } = await params;
+async function Reading({ params }: { params: Params }) {
+  const routed = await route(params);
+  if (!routed) {
+    return (
+      <div className="card" style={{ maxWidth: 640 }}>
+        <h1 className="h3">Long Loom reads Solana and Base</h1>
+        <p className="muted" style={{ marginTop: 8 }}>That link names a chain we don&apos;t read. Paste the token&apos;s address above and we&apos;ll find its chain.</p>
+      </div>
+    );
+  }
+  const { chain, token } = routed;
   await connection(); // live data, and "today" is the request's UTC day
+  const net = CHAIN[chain];
+  // Seals, Watch and the track record are Solana-only until their Base versions land (UPDATE.md phases 3 and after).
+  const solana = chain === "solana";
 
   let check: Check;
   try {
-    check = await todaysCheck(token);
+    check = await todaysCheck(token, chain);
   } catch (e) {
     if (e instanceof ReadingError && e.problem === "no_data") {
-      const mint = await poolToken(token); // a DexScreener link gives a pool, not a token
-      if (mint) redirect(`/oracle/${mint}`);
+      const mint = await poolToken(token, chain); // a DexScreener link gives a pool, not a token
+      if (mint) redirect(oraclePath(chain, mint));
     }
     if (e instanceof ReadingError) {
-      if (e.problem !== "bad_address") console.error("reading failed", token, e.message);
-      return <Problem problem={e.problem} />;
+      if (e.problem !== "bad_address") console.error("reading failed", chain, token, e.message);
+      return <Problem problem={e.problem} chain={chain} />;
     }
-    console.error("reading failed", token, e);
-    return <Problem problem="unavailable" />;
+    console.error("reading failed", chain, token, e);
+    return <Problem problem="unavailable" chain={chain} />;
   }
 
   // The seal panel can recover on its own (it asks again from the browser), so a failure here isn't fatal.
   let seal: SealState | null = null;
-  try {
-    seal = await todaysSeal(token);
-  } catch (e) {
-    console.error("seal state failed", token, e);
+  if (solana) {
+    try {
+      seal = await todaysSeal(token);
+    } catch (e) {
+      console.error("seal state failed", token, e);
+    }
   }
 
   const { metrics: m, spec, reading: r, date, stale, fetchedAt, risk } = check;
@@ -92,7 +118,7 @@ async function Reading({ params }: { params: PageProps<"/oracle/[token]">["param
       <section className="grid" aria-label={`Verdict for ${m.symbol}`}>
         <VerdictCard level={LEVEL_KEY[verdict.level]} className="card dark c7 in">
           <div className="row between">
-            <span className="lbl">Verdict · {m.symbol} · {dayLabel(date)}</span>
+            <span className="lbl">Verdict · {m.symbol} · {net.name} · {dayLabel(date)}</span>
             <LevelPill level={verdict.level} />
           </div>
           <h1 className="disp h2" style={{ marginTop: 14 }}>{verdict.headline}.</h1>
@@ -107,18 +133,18 @@ async function Reading({ params }: { params: PageProps<"/oracle/[token]">["param
             <span className="muted">— “{r.english}”</span>
           </p>
           <div className="row mcol" style={{ marginTop: 22, gap: 10 }}>
-            <SealButton />
-            <Link className="btn line" href={`/watch?token=${token}`}><IconBell size={18} />Watch</Link>
+            {solana && <SealButton />}
+            {solana && <Link className="btn line" href={`/watch?token=${token}`}><IconBell size={18} />Watch</Link>}
             <ShareButton title={`${m.symbol}: ${verdict.level} · Long Loom`} />
           </div>
-          <Suspense fallback={null}><CopycatLine symbol={m.symbol} token={token} /></Suspense>
+          <Suspense fallback={null}><CopycatLine symbol={m.symbol} token={token} chain={chain} /></Suspense>
         </VerdictCard>
 
         <article className="card c5 in" style={{ padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>
           <Tilt>
             {/* eslint-disable-next-line @next/next/no-img-element -- generated PNG, already sized */}
             <img
-              src={`/api/preview/${token}`}
+              src={previewPath(chain, token)}
               alt={`${m.symbol}'s Kente cloth: ${spec.strips} strips in ${spec.mood} colours. ${r.why}`}
               width={600} height={1000}
               style={{ width: "100%", height: "auto", maxHeight: 520, objectFit: "contain", borderRadius: 16, background: "#151312" }}
@@ -130,7 +156,7 @@ async function Reading({ params }: { params: PageProps<"/oracle/[token]">["param
           </div>
         </article>
 
-        <Suspense fallback={null}><TrackRecordStrip level={verdict.level} /></Suspense>
+        {solana && <Suspense fallback={null}><TrackRecordStrip level={verdict.level} /></Suspense>}
 
         <article className="card c4 in">
           <h2 className="h3">If they sell</h2>
@@ -167,7 +193,7 @@ async function Reading({ params }: { params: PageProps<"/oracle/[token]">["param
             ))}
           </ul>
           <p className="hint" style={{ marginTop: 14 }}>
-            We can&apos;t see wallets controlled by the same person. From CoinGecko{flags.some((f) => f.source === "rpc") ? "; creator powers from Solana" : ""}.
+            We can&apos;t see wallets controlled by the same person. From CoinGecko{flags.some((f) => f.source === "rpc") ? `; creator powers from ${net.name}` : ""}.
           </p>
         </article>
 
@@ -209,7 +235,16 @@ async function Reading({ params }: { params: PageProps<"/oracle/[token]">["param
         </article>
 
         <article id="seal" className="card c6 in" style={{ scrollMarginTop: 90 }}>
-          <SealPanel token={token} symbol={m.symbol} initial={seal} />
+          {solana ? (
+            <SealPanel token={token} symbol={m.symbol} initial={seal} />
+          ) : (
+            <>
+              <h2 className="h3">Seal this reading</h2>
+              <p className="muted" style={{ marginTop: 14 }}>
+                Sealing {net.name} readings isn&apos;t open yet. When it is, seals will be written on {net.sealNetwork}.
+              </p>
+            </>
+          )}
         </article>
 
         <article id="legend" className="card c12 in" style={{ scrollMarginTop: 90 }}>
@@ -218,30 +253,32 @@ async function Reading({ params }: { params: PageProps<"/oracle/[token]">["param
       </section>
 
       <p className="hint">
-        {m.symbol} · <span className="mono break">{token}</span>
+        {m.symbol} · {net.name} · <span className="mono break">{token}</span>
         {fetchedAt && <> · data fetched {fetchedAt.slice(11, 16)} UTC, {date}</>} · Data by Coingecko API
       </p>
     </>
   );
 }
 
-const PROBLEMS: Record<ReadingProblem, { title: string; body: string }> = {
-  bad_address: {
-    title: "That isn't a Solana token address",
-    body: "Check you copied the whole address. It's 32 to 44 letters and numbers.",
-  },
-  no_data: {
+const PROBLEMS: Record<ReadingProblem, (chain: Chain) => { title: string; body: string }> = {
+  bad_address: (chain) => ({
+    title: `That isn't a ${CHAIN[chain].name} token address`,
+    body: chain === "base"
+      ? "Check you copied the whole address. It starts with 0x and has 40 letters and numbers after that."
+      : "Check you copied the whole address. It's 32 to 44 letters and numbers.",
+  }),
+  no_data: (chain) => ({
     title: "No market data for this token yet",
-    body: "CoinGecko doesn't track this token. Very new tokens can take a little while to appear, and wallets or SOL itself have no token data. Try again later, or try another token.",
-  },
-  unavailable: {
+    body: `CoinGecko doesn't track this token on ${CHAIN[chain].name}. Very new tokens can take a little while to appear, and wallets or ${chain === "base" ? "ETH" : "SOL"} itself have no token data. Try again later, or try another token.`,
+  }),
+  unavailable: () => ({
     title: "Couldn't reach the market data",
     body: "CoinGecko didn't answer just now. Please try again in a minute.",
-  },
+  }),
 };
 
-function Problem({ problem }: { problem: ReadingProblem }) {
-  const p = PROBLEMS[problem];
+function Problem({ problem, chain }: { problem: ReadingProblem; chain: Chain }) {
+  const p = PROBLEMS[problem](chain);
   return (
     <div className="card" style={{ maxWidth: 640 }}>
       <h1 className="h3">{p.title}</h1>
@@ -266,14 +303,14 @@ function Weaving() {
   );
 }
 
-async function CopycatLine({ symbol, token }: { symbol: string; token: string }) {
-  const c = await copycatSummary(symbol, token);
+async function CopycatLine({ symbol, token, chain }: { symbol: string; token: string; chain: Chain }) {
+  const c = await copycatSummary(symbol, token, chain);
   if (!c || c.others === 0) return null;
   return (
     <p style={{ marginTop: 16, fontSize: 15 }}>
       <span className="ic" aria-hidden="true" style={{ background: "#FFB924", color: "#2B1A12", display: "inline-grid", marginRight: 8 }}>!</span>
       {c.others} other token{c.others > 1 ? "s are" : " is"} also called {symbol}{c.realIsListed ? "; this one is listed on CoinGecko" : ""}.{" "}
-      <Link href={`/copycats?name=${encodeURIComponent(symbol)}`} style={{ color: "#FFE46D" }}>Is this the real one?</Link>
+      <Link href={`/copycats?name=${encodeURIComponent(symbol)}${chain === "solana" ? "" : `&chain=${chain}`}`} style={{ color: "#FFE46D" }}>Is this the real one?</Link>
     </p>
   );
 }

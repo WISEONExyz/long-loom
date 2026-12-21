@@ -1,4 +1,5 @@
 import "server-only";
+import { isPoolLabel, type Chain } from "./chains";
 import { fetchMarket } from "./coingecko";
 import { assess, type Authorities, type Holder } from "./risk";
 import { getMintInfo } from "./rpc";
@@ -12,8 +13,12 @@ const yesNo = (v: string | null | undefined): Authorities["mint"] =>
  * CoinGecko is the source; the RPC only fills authorities CoinGecko doesn't know and adds Token-2022 extensions.
  * Throws ReadingError (from todaysReading) when there is no reading at all.
  */
-export async function todaysCheck(token: string) {
-  const [reading, market, mint] = await Promise.all([todaysReading(token), fetchMarket(token), getMintInfo(token)]);
+export async function todaysCheck(token: string, chain: Chain = "solana") {
+  const [reading, market, mint] = await Promise.all([
+    todaysReading(token, chain),
+    fetchMarket(token, chain),
+    chain === "solana" ? getMintInfo(token) : Promise.resolve(null), // Base contract checks come with the EVM RPC (Phase 2)
+  ]);
   const info = reading.raw.info.data?.attributes;
 
   let authorities: Authorities = {
@@ -36,7 +41,8 @@ export async function todaysCheck(token: string) {
     .sort((a, b) => a.rank - b.rank)
     .map((h) => ({
       address: h.address ?? "",
-      label: h.label,
+      // risk.ts knows pools as "LP"; on Base, Uniswap v4 and Aerodrome pools carry other labels
+      label: chain !== "solana" && isPoolLabel(chain, h.label) ? "LP" : h.label,
       pct: parseFloat(h.percentage) || 0,
       valueUsd: h.value != null && Number.isFinite(parseFloat(h.value)) ? parseFloat(h.value) : null,
     }));

@@ -14,6 +14,15 @@ const nextConfig: NextConfig = {
       { source: "/manifest.webmanifest", headers: [{ key: "Cache-Control", value: "no-cache" }] },
     ];
   },
+  // Old reading links (/oracle/<token>, shared before Base) → the canonical /oracle/<chain>/<token>.
+  // A real HTTP redirect, so link-preview crawlers follow it. 0x… is Base; anything else is read as Solana,
+  // whose page explains a bad address as it always did. Not permanent while the routes are new.
+  async redirects() {
+    return [
+      { source: "/oracle/:token(0x[a-fA-F0-9]{40})", destination: "/oracle/base/:token", permanent: false },
+      { source: "/oracle/:token", destination: "/oracle/solana/:token", permanent: false },
+    ];
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

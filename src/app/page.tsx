@@ -6,13 +6,16 @@ import { HomeCheck } from "@/components/HomeCheck";
 import { InstallCard } from "@/components/Pwa";
 import { LevelPill } from "@/components/risk-ui";
 import { todaysCheck } from "@/lib/check";
+import { CHAIN, oraclePath, previewPath, type Chain } from "@/lib/chains";
 import { PROVERBS } from "@/lib/cloth/reading";
 
-// One-tap examples, shown with today's live verdict. AVA (a few wallets hold most) and Blip (widely held) contrast.
-const EXAMPLES = [
-  { symbol: "AVA", address: "DKu9kykSfbN5LBfFXtNNDPaX35o4Fv6vJ9FKk7pZpump" },
-  { symbol: "Blip", address: "2V1VcRwbu9qpdfApnZ8iMwX8dTjZJK8eRy55jR5Upump" },
-  { symbol: "QI", address: "8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ" },
+// One-tap examples, shown with today's live verdict: two on Solana, two on Base.
+// AVA (a few wallets hold most) and Blip (widely held) contrast; DEGEN and BRETT are long-running Base tokens.
+const EXAMPLES: { chain: Chain; symbol: string; address: string }[] = [
+  { chain: "solana", symbol: "AVA", address: "DKu9kykSfbN5LBfFXtNNDPaX35o4Fv6vJ9FKk7pZpump" },
+  { chain: "solana", symbol: "Blip", address: "2V1VcRwbu9qpdfApnZ8iMwX8dTjZJK8eRy55jR5Upump" },
+  { chain: "base", symbol: "DEGEN", address: "0x4ed4e862860bed51a9570b96d89af5e1b0efefed" },
+  { chain: "base", symbol: "BRETT", address: "0x532f27101965dd16442e59d40670faf5ebb142e4" },
 ];
 
 const STEPS = [
@@ -59,9 +62,9 @@ export default function Home() {
         <div className="row between"><h2 id="ex" className="h3">Try one</h2><span className="hint">Today&apos;s live verdicts</span></div>
         <div className="grid">
           {EXAMPLES.map((t) => (
-            <div key={t.address} className="c4">
-              <Suspense fallback={<ExampleCard symbol={t.symbol} address={t.address} />}>
-                <LiveExample symbol={t.symbol} address={t.address} />
+            <div key={t.address} className="c6">
+              <Suspense fallback={<ExampleCard chain={t.chain} symbol={t.symbol} address={t.address} />}>
+                <LiveExample chain={t.chain} symbol={t.symbol} address={t.address} />
               </Suspense>
             </div>
           ))}
@@ -81,21 +84,21 @@ export default function Home() {
   );
 }
 
-async function LiveExample({ symbol, address }: { symbol: string; address: string }) {
+async function LiveExample({ chain, symbol, address }: { chain: Chain; symbol: string; address: string }) {
   await connection();
-  const c = await todaysCheck(address).catch(() => null);
-  if (!c) return <ExampleCard symbol={symbol} address={address} reason="Verdict unavailable right now" />;
-  return <ExampleCard symbol={c.metrics.symbol || symbol} address={address} level={c.risk.verdict.level} reason={c.risk.verdict.headline} />;
+  const c = await todaysCheck(address, chain).catch(() => null);
+  if (!c) return <ExampleCard chain={chain} symbol={symbol} address={address} reason="Verdict unavailable right now" />;
+  return <ExampleCard chain={chain} symbol={c.metrics.symbol || symbol} address={address} level={c.risk.verdict.level} reason={c.risk.verdict.headline} />;
 }
 
-function ExampleCard({ symbol, address, level, reason }: { symbol: string; address: string; level?: Parameters<typeof LevelPill>[0]["level"]; reason?: string }) {
+function ExampleCard({ chain, symbol, address, level, reason }: { chain: Chain; symbol: string; address: string; level?: Parameters<typeof LevelPill>[0]["level"]; reason?: string }) {
   return (
-    <Link className="card in" href={`/oracle/${address}`} style={{ display: "flex", gap: 16, alignItems: "center", textDecoration: "none", color: "#2B1A12", padding: 16 }}>
+    <Link className="card in" href={oraclePath(chain, address)} style={{ display: "flex", gap: 16, alignItems: "center", textDecoration: "none", color: "#2B1A12", padding: 16 }}>
       {/* eslint-disable-next-line @next/next/no-img-element -- generated PNG thumbnail */}
-      <img className="thumb" src={`/api/preview/${address}`} alt="" width={72} height={72} loading="lazy" />
+      <img className="thumb" src={previewPath(chain, address)} alt="" width={72} height={72} loading="lazy" />
       <div style={{ minWidth: 0, flex: 1 }}>
         <div className="row between" style={{ gap: 8 }}>
-          <span className="h3">{symbol}</span>
+          <span className="h3">{symbol} <span className="chainbadge">{CHAIN[chain].name}</span></span>
           {level ? <LevelPill level={level} /> : <span className="pill un loading">Checking…</span>}
         </div>
         <p className="mono muted" style={{ marginTop: 2 }}>{short(address)}</p>

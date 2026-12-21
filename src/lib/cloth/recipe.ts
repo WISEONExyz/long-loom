@@ -40,8 +40,11 @@ export function toAttributes({ engine, date, metrics: m, fetchedAt, sourceHash }
   const provenance: Attr[] = [];
   if (fetchedAt) provenance.push({ key: "fetchedAt", value: toSecond(fetchedAt) });
   if (sourceHash) provenance.push({ key: "sourceHash", value: hashOut(sourceHash) });
+  // Solana recipes carry no chain attribute: they stay byte-for-byte as before (and under the 1232-byte transaction limit).
+  const chain: Attr[] = m.chain ? [{ key: "chain", value: m.chain }] : [];
   return [
     ...provenance,
+    ...chain,
     { key: "engine", value: engine },
     { key: "date", value: date },
     { key: "token", value: m.address },
@@ -69,6 +72,7 @@ export function fromAttributes(list: Attr[]): Recipe {
     fetchedAt: a.fetchedAt || undefined,
     sourceHash: a.sourceHash ? hashIn(a.sourceHash) : undefined,
     metrics: {
+      ...(a.chain === "base" ? { chain: "base" as const } : {}),
       address: a.token,
       symbol: a.symbol,
       priceUsd: n("price"),

@@ -1,5 +1,9 @@
+import type { Chain } from "../chains";
+
 // Everything the cloth engine needs, already reduced from CoinGecko responses.
 export interface TokenMetrics {
+  /** absent = Solana. Only set for other chains, so Solana metrics, recipes and seeds stay exactly as before. */
+  chain?: Exclude<Chain, "solana">;
   address: string;
   symbol: string;
   name?: string;
@@ -9,7 +13,7 @@ export interface TokenMetrics {
   volume24hUsd: number;
   liquidityUsd: number;
   holders: number;
-  /** % of supply held by the top 10 wallets, EXCLUDING liquidity pools (label "LP") */
+  /** % of supply held by the top 10 wallets, EXCLUDING liquidity pools (isPoolLabel: "LP" on Solana) */
   top10ExLpPct: number;
   /** % held by labelled LP wallets inside the top 10 */
   lpPct: number;

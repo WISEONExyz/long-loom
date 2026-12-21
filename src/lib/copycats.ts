@@ -1,7 +1,8 @@
 import "server-only";
+import { CHAIN, type Chain } from "./chains";
 import { cg } from "./coingecko";
 
-// "Is this the real one?" — every Solana token trading under a name, from CoinGecko only.
+// "Is this the real one?" — every token on one chain trading under a name, from CoinGecko only.
 // At most 15 CoinGecko lookups per name: 2 pages of pool search + 1 batch token call + holders for up to 12.
 
 export interface Copycat {
@@ -16,7 +17,7 @@ export interface Copycat {
   /** has a CoinGecko coin page (listed), the strongest "this is the known one" signal we have */
   listed: boolean;
 }
-export interface Copycats { query: string; real: Copycat | null; others: Copycat[]; fetchedAt: string }
+export interface Copycats { query: string; chain: Chain; real: Copycat | null; others: Copycat[]; fetchedAt: string }
 
 type SearchPool = {
   attributes: { reserve_in_usd: string | null; pool_created_at: string | null };
@@ -33,14 +34,15 @@ export function cleanName(q: string) {
   return q.trim().replace(/^\$/, "").slice(0, 40);
 }
 
-export async function findCopycats(query: string): Promise<Copycats> {
+export async function findCopycats(query: string, chain: Chain = "solana"): Promise<Copycats> {
   const q = cleanName(query);
   const want = norm(q);
-  if (!want) return { query: q, real: null, others: [], fetchedAt: new Date().toISOString() };
+  const net = CHAIN[chain].network;
+  if (!want) return { query: q, chain, real: null, others: [], fetchedAt: new Date().toISOString() };
 
   const pages = await Promise.all([1, 2].map((page) =>
     cg<{ data?: SearchPool[]; included?: Included[] }>(
-      `/onchain/search/pools?query=${encodeURIComponent(q)}&network=solana&include=base_token&page=${page}`, 600,
+      `/onchain/search/pools?query=${encodeURIComponent(q)}&network=${net}&include=base_token&page=${page}`, 600,
     ).catch(() => ({ data: [], included: [] }))));
 
   // Tokens whose symbol or name matches the query exactly (ignoring case, $ and punctuation)
@@ -60,11 +62,11 @@ export async function findCopycats(query: string): Promise<Copycats> {
       });
     }
   }
-  if (tokens.size === 0) return { query: q, real: null, others: [], fetchedAt: new Date().toISOString() };
+  if (tokens.size === 0) return { query: q, chain, real: null, others: [], fetchedAt: new Date().toISOString() };
 
   // One batch call: total liquidity across all pools + listed status
   const addrs = [...tokens.keys()].slice(0, 30);
-  const multi = await cg<Multi>(`/onchain/networks/solana/tokens/multi/${addrs.join(",")}`, 600).catch(() => ({ data: [] }) as Multi);
+  const multi = await cg<Multi>(`/onchain/networks/${net}/tokens/multi/${addrs.join(",")}`, 600).catch(() => ({ data: [] }) as Multi);
   for (const m of multi.data ?? []) {
     const t = tokens.get(m.attributes.address);
     if (!t) continue;
@@ -80,27 +82,30 @@ export async function findCopycats(query: string): Promise<Copycats> {
 
   // Holder counts for the top ones (one lookup each)
   await Promise.all(list.slice(0, HOLDER_LOOKUPS).map(async (c) => {
-    const info = await cg<Info>(`/onchain/networks/solana/tokens/${c.address}/info`, 600).catch(() => null);
+    const info = await cg<Info>(`/onchain/networks/${net}/tokens/${c.address}/info`, 600).catch(() => null);
     c.holders = info?.data?.attributes?.holders?.count ?? null;
   }));
 
   // "real" only when exactly one is listed: we never guess between two listed tokens or pick by size alone
   const listed = list.filter((c) => c.listed);
   const real = listed.length === 1 ? listed[0] : null;
-  return { query: q, real, others: list.filter((c) => c !== real), fetchedAt: new Date().toISOString() };
+  return { query: q, chain, real, others: list.filter((c) => c !== real), fetchedAt: new Date().toISOString() };
 }
 
 /** Cheap version for the verdict page and reading API: one search call (cached 10 min). */
-export async function copycatSummary(symbol: string, address: string): Promise<{ others: number; realIsListed: boolean } | null> {
+export async function copycatSummary(symbol: string, address: string, chain: Chain = "solana"): Promise<{ others: number; realIsListed: boolean } | null> {
   const want = norm(symbol);
   if (!want) return null;
   try {
     const p = await cg<{ data?: SearchPool[]; included?: Included[] }>(
-      `/onchain/search/pools?query=${encodeURIComponent(cleanName(symbol))}&network=solana&include=base_token&page=1`, 600);
+      `/onchain/search/pools?query=${encodeURIComponent(cleanName(symbol))}&network=${CHAIN[chain].network}&include=base_token&page=1`, 600);
     const seen = new Map<string, boolean>();
     for (const i of p.included ?? []) if (i.type === "token" && (norm(i.attributes.symbol) === want || norm(i.attributes.name) === want)) seen.set(i.attributes.address, !!i.attributes.coingecko_coin_id);
-    const realIsListed = seen.get(address) ?? false;
-    seen.delete(address);
+    // EVM addresses come back lowercase from CoinGecko; compare in one form
+    const self = chain === "solana" ? address : address.toLowerCase();
+    if (chain !== "solana") for (const [k, v] of [...seen]) { seen.delete(k); seen.set(k.toLowerCase(), v); }
+    const realIsListed = seen.get(self) ?? false;
+    seen.delete(self);
     return { others: seen.size, realIsListed };
   } catch {
     return null;

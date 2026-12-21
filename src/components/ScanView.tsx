@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { findAddress } from "@/lib/address";
+import { findToken, oraclePath } from "@/lib/chains";
 import { canScan, noopSubscribe } from "@/lib/canScan";
 
 type Detect = (src: HTMLVideoElement | ImageBitmap) => Promise<string | null>;
@@ -37,14 +37,14 @@ export function ScanView() {
   const lastBad = useRef("");
 
   const handle = useCallback((text: string) => {
-    const address = findAddress(text);
-    if (address) {
+    const found = findToken(text);
+    if (found) {
       done.current = true;
       navigator.vibrate?.(15);
-      router.replace(`/oracle/${address}`);
+      router.replace(oraclePath(found.chain, found.address));
       return true;
     }
-    if (text !== lastBad.current) { lastBad.current = text; setNotice("That QR code has no Solana token address in it. Try another."); }
+    if (text !== lastBad.current) { lastBad.current = text; setNotice("That QR code has no Solana or Base token address in it. Try another."); }
     return false;
   }, [router]);
 

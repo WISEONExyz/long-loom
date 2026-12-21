@@ -1,12 +1,14 @@
 import "server-only";
 import { SOLANA_ADDRESS } from "./address";
+import { CHAIN, isAddressOn, type Chain } from "./chains";
 import { createHash } from "node:crypto";
 import { toMetrics, type RawHoldersChart, type RawInfo, type RawOhlcv, type RawToken, type RawTopHolders } from "./cloth/metrics";
 import type { TokenMetrics } from "./cloth/types";
 
 // Server-only. The key never reaches the browser; importing this from a client component fails the build.
 const BASE = "https://pro-api.coingecko.com/api/v3";
-const NET = "solana";
+// Every helper takes a chain; the default is Solana so older callers keep working unchanged.
+const net = (chain: Chain) => CHAIN[chain].network;
 
 export { SOLANA_ADDRESS };
 
@@ -27,9 +29,9 @@ export async function cg<T>(path: string, revalidate = 300): Promise<T> {
 /** sha256 of the raw responses — stored on-chain so a sealed recipe can be traced to its source data. */
 export const hashRaw = (raw: RawBundle) => createHash("sha256").update(JSON.stringify(raw)).digest("hex");
 
-export async function fetchRaw(address: string): Promise<Source> {
-  if (!SOLANA_ADDRESS.test(address)) throw new Error("Not a Solana token address");
-  const t = `/onchain/networks/${NET}/tokens/${address}`;
+export async function fetchRaw(address: string, chain: Chain = "solana"): Promise<Source> {
+  if (!isAddressOn(chain, address)) throw new Error(`Not a ${CHAIN[chain].name} token address`);
+  const t = `/onchain/networks/${net(chain)}/tokens/${address}`;
   const [token, info, top, chart, hourly] = await Promise.all([
     cg<RawToken>(t),
     cg<RawInfo>(`${t}/info`, 900),
@@ -42,9 +44,9 @@ export async function fetchRaw(address: string): Promise<Source> {
   return { fetchedAt: new Date().toISOString(), hash: hashRaw(raw), raw };
 }
 
-export async function getTokenMetrics(address: string): Promise<{ metrics: TokenMetrics; source: Source }> {
-  const source = await fetchRaw(address);
-  return { metrics: toMetrics(address, source.raw), source };
+export async function getTokenMetrics(address: string, chain: Chain = "solana"): Promise<{ metrics: TokenMetrics; source: Source }> {
+  const source = await fetchRaw(address, chain);
+  return { metrics: toMetrics(address, source.raw, chain), source };
 }
 
 // ---- Market: the top pool and its recent trades (for the verdict, not the cloth) ----
@@ -58,11 +60,11 @@ export interface Market {
 }
 
 /** Deepest pool of the token and its last trades (CoinGecko returns up to 300 from the last 24h). Never throws. */
-export async function fetchMarket(address: string): Promise<Market> {
-  if (!SOLANA_ADDRESS.test(address)) return { pool: null, trades: null };
+export async function fetchMarket(address: string, chain: Chain = "solana"): Promise<Market> {
+  if (!isAddressOn(chain, address)) return { pool: null, trades: null };
   let pool: Market["pool"] = null;
   try {
-    const pools = await cg<{ data?: RawPool[] }>(`/onchain/networks/${NET}/tokens/${address}/pools?page=1`, 300);
+    const pools = await cg<{ data?: RawPool[] }>(`/onchain/networks/${net(chain)}/tokens/${address}/pools?page=1`, 300);
     const best = (pools.data ?? [])
       .map((p) => p.attributes ?? {})
       .filter((a) => a.address)
@@ -73,7 +75,7 @@ export async function fetchMarket(address: string): Promise<Market> {
   }
   if (!pool) return { pool, trades: null };
   try {
-    const res = await cg<{ data?: RawTrade[] }>(`/onchain/networks/${NET}/pools/${pool.address}/trades`, 120);
+    const res = await cg<{ data?: RawTrade[] }>(`/onchain/networks/${net(chain)}/pools/${pool.address}/trades`, 120);
     const trades = (res.data ?? [])
       .map((t) => t.attributes ?? {})
       .filter((a) => !a.is_anomalous && (a.kind === "buy" || a.kind === "sell") && a.tx_from_address && a.block_timestamp)
@@ -86,12 +88,12 @@ export async function fetchMarket(address: string): Promise<Market> {
 }
 
 /** A DexScreener link carries a pool address: find the token it trades. null if it isn't a pool. */
-export async function poolToken(address: string): Promise<string | null> {
-  if (!SOLANA_ADDRESS.test(address)) return null;
+export async function poolToken(address: string, chain: Chain = "solana"): Promise<string | null> {
+  if (!isAddressOn(chain, address)) return null;
   try {
-    const r = await cg<{ data?: { relationships?: { base_token?: { data?: { id?: string } } } } }>(`/onchain/networks/${NET}/pools/${address}`, 3600);
-    const id = r.data?.relationships?.base_token?.data?.id?.replace(/^solana_/, "");
-    return id && SOLANA_ADDRESS.test(id) && id !== address ? id : null;
+    const r = await cg<{ data?: { relationships?: { base_token?: { data?: { id?: string } } } } }>(`/onchain/networks/${net(chain)}/pools/${address}`, 3600);
+    const id = r.data?.relationships?.base_token?.data?.id?.replace(new RegExp(`^${net(chain)}_`), "");
+    return id && isAddressOn(chain, id) && id.toLowerCase() !== address.toLowerCase() ? id : null;
   } catch {
     return null;
   }
