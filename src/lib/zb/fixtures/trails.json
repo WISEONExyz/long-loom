@@ -1,0 +1,88 @@
+{
+  "note": "Read from public BscScan pages on 23 Dec 2026. Chain 56 (BNB mainnet), read only. Amounts are native BNB. Confirm every row over RPC before relying on it.",
+  "cases": [
+    {
+      "id": "heroworld-2022",
+      "expect": "loop",
+      "credit": "Case first published by ISACA in 2022: Mapping a Serial Rug Pull Scammer on Binance Smart Chain",
+      "mainWallet": "0xb467b6b019ec9289b52f57ba0bfb09b8fc9b9ec1",
+      "creator": "0xf63497643ff8738e595ea30d71de83fd8d4ca174",
+      "token": null,
+      "tokenNote": "Read contractAddress from the launch receipt",
+      "moneyIn": [
+        { "hash": "0x241f305fc8c215aa963fbbeedcb00bba68f0bee82e3050fcf39528410d7968fa", "bnb": "0.1" },
+        { "hash": "0x9d9af3eaee9b434797e02dc3d2619057090a20ea6b0f32bfaf3f7f5956569dc1", "bnb": "160" }
+      ],
+      "launch": "0xe4b917a95d5aa02ee8b9da1cb68b58208cb4b8b808881fa949e9eea9109699af",
+      "poolAdd": "0xe54a13942550a30644e1b9812ef671277b051f851c8499bbef94ac8934b35e80",
+      "poolExitCandidate": "0x13f34c59c0aedf4cc0044105af9ef49c8adf4485fe0fc526a532b4109c32c2a5",
+      "moneyBack": { "hash": "0x1b14a146db2bc9c8c3651c48beb01d205bb58fc46f00c71c1484b7d247eea5fe", "bnb": "455.94" }
+    },
+    {
+      "id": "npdoge3-2022",
+      "expect": "loop",
+      "mainWallet": "0xb467b6b019ec9289b52f57ba0bfb09b8fc9b9ec1",
+      "creator": "0x320A09a5cafd9f8553f5e380079fd29981a4908B",
+      "token": "0x484458E95305218abfBcEa8A6920e9023FdCD7be",
+      "moneyIn": [
+        { "hash": "0x4852d868cef2194426901490a4b757252128ee2e58c4e1cf304093e3b6b15648", "bnb": "250.1" }
+      ],
+      "launch": "0x990d76ee06819f4ede91756541daef54f31e9804cdb6872da86105fd5d5d76ce",
+      "poolAdd": "0x862376a47e352dca4974b48bf956d230d6223520758114378acbfa6e7bc157ea",
+      "poolExitCandidate": "0xd0e1d0df4130427da4b206fbebec16816784b1ca675f1cfe8c8d14b9226f7833",
+      "moneyBack": { "hash": "0xd477f9f94f0cc1c48b231e425284ec22ddc66b5d50ead7d1cbb0ea62a3ead17e", "bnb": "360.96" }
+    },
+    {
+      "id": "take-a-2026",
+      "expect": "loop",
+      "mainWallet": "0xC8E0d568d213B2A53dcE35505b8Dd734E17aE2F4",
+      "middleWallet": "0xcb186da746Aec66366a66F83BDF695460Da39E33",
+      "creator": "0x60AC47E3C9090d4233e1034f260913D3A07ED532",
+      "token": "0x26BCB55D9CAA9a8Ac3e2Ec2cE087F77999573395",
+      "moneyIn": [
+        { "hash": "0xb625997b08037cbdb6fedbe330077d64548a8919d3a440323e4c635d20056105", "bnb": "0.018674558", "leg": "main to middle" },
+        { "hash": "0xe3ea21875b084ad11f475993985ccdf683a7acca774cd577738f3ef8362b3a61", "bnb": "0.065799190", "leg": "middle to creator" },
+        { "hash": "0xf4428e74ec52166712a9ebdc9bf724672a897aee599360169023766aef125e01", "bnb": "8.741077", "leg": "main to creator" }
+      ],
+      "launch": "0xe6f8e6fbf9b2270bc4f788e16b889c6c50b9adc4a2828923fb14b0c83294b800",
+      "poolAdd": "0x9b737ffb0b4e132dbea634641e4546c4584810e354e54d5c15f8c3d9bed0060c",
+      "poolExitCandidate": "0x70fa8be6ee592b3a518a3a2a992a6d1aff2cc0564787a9ad68c36f0825dfc9d7",
+      "moneyBack": { "hash": "0xa7f0a3db843ad679792b164cbc067bf3b93cff96a82a787950403f73e39d00ba", "bnb": "34.91" },
+      "moneyBackNote": "Includes BNB received from other wallets, so do not call the difference profit"
+    },
+    {
+      "id": "mst-2026",
+      "expect": "no-loop",
+      "why": "Outside flash-loan attack on 7 Dec 2026. The pool was drained but the attacker is not the token creator.",
+      "attacker": "0x49161494f91837a5c5F90eCBFB7Cc2009900a26f",
+      "drain": "0x3ac3421f8ab51bf874173eabfe29c675a844cd79c56478e99ab636cc012318ea",
+      "victimContract": "0x46d44150161fAB20e93DAeF3CdfBa3296e562CFA"
+    }
+  ],
+  "links": [
+    {
+      "id": "take-a-to-take-b",
+      "expect": "linked",
+      "tokenA": "0x26BCB55D9CAA9a8Ac3e2Ec2cE087F77999573395",
+      "creatorA": "0x60AC47E3C9090d4233e1034f260913D3A07ED532",
+      "tokenB": "0xAA3a09a505cA3A11DB6c14f89e7bAB39Bb0FA9f1",
+      "creatorB": "0xC1F21FD3f9e2BF3DCd82E66b81846f561dA3Cb60",
+      "transfer": { "hash": "0x7680c09d23fd3e2122315c7d07e0f0d409403b2d822cad7f248e9355df39bc7c", "bnb": "15.65", "from": "creatorB", "to": "creatorA" }
+    },
+    {
+      "id": "heroworld-to-npdoge3",
+      "expect": "linked",
+      "why": "Both creators were funded by, and paid back, the same main wallet",
+      "caseA": "heroworld-2022",
+      "caseB": "npdoge3-2022"
+    }
+  ],
+  "dustTraps": [
+    {
+      "note": "Tiny transfer from a lookalike of TAKE's main wallet (same start and end characters). Must be ignored.",
+      "hash": "0x358494ea2eb30efe9c87faf21c966e30989eb57a3a8c85c08863b45e29325cfb",
+      "from": "0xc8E9a94e34C025A5223Dda370dbfb0d6807Ae2F4",
+      "to": "0xcb186da746Aec66366a66F83BDF695460Da39E33"
+    }
+  ]
+}
