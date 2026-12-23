@@ -7,8 +7,7 @@
       "credit": "Case first published by ISACA in 2022: Mapping a Serial Rug Pull Scammer on Binance Smart Chain",
       "mainWallet": "0xb467b6b019ec9289b52f57ba0bfb09b8fc9b9ec1",
       "creator": "0xf63497643ff8738e595ea30d71de83fd8d4ca174",
-      "token": null,
-      "tokenNote": "Read contractAddress from the launch receipt",
+      "token": "0xe0801fdfe1c76272d3ea33cab38bc6f85c59dcc8",
       "moneyIn": [
         { "hash": "0x241f305fc8c215aa963fbbeedcb00bba68f0bee82e3050fcf39528410d7968fa", "bnb": "0.1" },
         { "hash": "0x9d9af3eaee9b434797e02dc3d2619057090a20ea6b0f32bfaf3f7f5956569dc1", "bnb": "160" }
@@ -54,6 +53,10 @@
       "id": "mst-2026",
       "expect": "no-loop",
       "why": "Outside flash-loan attack on 7 Dec 2026. The pool was drained but the attacker is not the token creator.",
+      "token": "0x9734885b8c150ada3a76efcdb75c5c5e2a7f4caf",
+      "creator": "0x5d4cc96d5a0c315f32997c06a81276c55e020004",
+      "launch": "0x20072811f64fb2fb63ded4dd6d3c6890fe262aa9d545ff8084748afe0e683131",
+      "pool": { "pair": "0xa6efb371bc1411aa791dc66e45a68ad27c6bc7fa", "openedBlock": 136849787, "usdtBeforeAttack": "1559893.544854", "usdtOn24Dec": "79.030117" },
       "attacker": "0x49161494f91837a5c5F90eCBFB7Cc2009900a26f",
       "drain": "0x3ac3421f8ab51bf874173eabfe29c675a844cd79c56478e99ab636cc012318ea",
       "victimContract": "0x46d44150161fAB20e93DAeF3CdfBa3296e562CFA"
@@ -67,6 +70,7 @@
       "creatorA": "0x60AC47E3C9090d4233e1034f260913D3A07ED532",
       "tokenB": "0xAA3a09a505cA3A11DB6c14f89e7bAB39Bb0FA9f1",
       "creatorB": "0xC1F21FD3f9e2BF3DCd82E66b81846f561dA3Cb60",
+      "launchB": "0x4963c1db7ee64fc71b889cb70bd6494c4efc4f0a1bb82575252c8be7c765ab5c",
       "transfer": { "hash": "0x7680c09d23fd3e2122315c7d07e0f0d409403b2d822cad7f248e9355df39bc7c", "bnb": "15.65", "from": "creatorB", "to": "creatorA" }
     },
     {

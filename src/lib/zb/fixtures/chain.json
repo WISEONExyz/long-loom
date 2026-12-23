@@ -1,0 +1,293 @@
+{
+ "takenAt": "2026-12-23T23:20:18.631Z",
+ "txs": [
+  {
+   "hash": "0x241f305fc8c215aa963fbbeedcb00bba68f0bee82e3050fcf39528410d7968fa",
+   "from": "0xb467b6b019ec9289b52f57ba0bfb09b8fc9b9ec1",
+   "to": "0xf63497643ff8738e595ea30d71de83fd8d4ca174",
+   "wei": "100000000000000000",
+   "plain": true,
+   "ok": true,
+   "block": 20245822,
+   "index": 63,
+   "created": null
+  },
+  {
+   "hash": "0x9d9af3eaee9b434797e02dc3d2619057090a20ea6b0f32bfaf3f7f5956569dc1",
+   "from": "0xb467b6b019ec9289b52f57ba0bfb09b8fc9b9ec1",
+   "to": "0xf63497643ff8738e595ea30d71de83fd8d4ca174",
+   "wei": "160000000000000000000",
+   "plain": true,
+   "ok": true,
+   "block": 20246482,
+   "index": 102,
+   "created": null
+  },
+  {
+   "hash": "0xe4b917a95d5aa02ee8b9da1cb68b58208cb4b8b808881fa949e9eea9109699af",
+   "from": "0xf63497643ff8738e595ea30d71de83fd8d4ca174",
+   "to": null,
+   "wei": "0",
+   "plain": false,
+   "ok": true,
+   "block": 20245827,
+   "index": 136,
+   "created": "0xe0801fdfe1c76272d3ea33cab38bc6f85c59dcc8"
+  },
+  {
+   "hash": "0xe54a13942550a30644e1b9812ef671277b051f851c8499bbef94ac8934b35e80",
+   "from": "0xf63497643ff8738e595ea30d71de83fd8d4ca174",
+   "to": "0x10ed43c718714eb63d5aa57b78b54704e256024e",
+   "wei": "160000000000000000000",
+   "plain": false,
+   "ok": true,
+   "block": 20246827,
+   "index": 5,
+   "created": null
+  },
+  {
+   "hash": "0x13f34c59c0aedf4cc0044105af9ef49c8adf4485fe0fc526a532b4109c32c2a5",
+   "from": "0xf63497643ff8738e595ea30d71de83fd8d4ca174",
+   "to": "0x10ed43c718714eb63d5aa57b78b54704e256024e",
+   "wei": "0",
+   "plain": false,
+   "ok": true,
+   "block": 20251909,
+   "index": 16,
+   "created": null
+  },
+  {
+   "hash": "0x1b14a146db2bc9c8c3651c48beb01d205bb58fc46f00c71c1484b7d247eea5fe",
+   "from": "0xf63497643ff8738e595ea30d71de83fd8d4ca174",
+   "to": "0xb467b6b019ec9289b52f57ba0bfb09b8fc9b9ec1",
+   "wei": "455947683546365061296",
+   "plain": true,
+   "ok": true,
+   "block": 20251919,
+   "index": 78,
+   "created": null
+  },
+  {
+   "hash": "0x4852d868cef2194426901490a4b757252128ee2e58c4e1cf304093e3b6b15648",
+   "from": "0xb467b6b019ec9289b52f57ba0bfb09b8fc9b9ec1",
+   "to": "0x320a09a5cafd9f8553f5e380079fd29981a4908b",
+   "wei": "250100000000000000000",
+   "plain": true,
+   "ok": true,
+   "block": 22841851,
+   "index": 61,
+   "created": null
+  },
+  {
+   "hash": "0x990d76ee06819f4ede91756541daef54f31e9804cdb6872da86105fd5d5d76ce",
+   "from": "0x320a09a5cafd9f8553f5e380079fd29981a4908b",
+   "to": null,
+   "wei": "0",
+   "plain": false,
+   "ok": true,
+   "block": 22841858,
+   "index": 59,
+   "created": "0x484458e95305218abfbcea8a6920e9023fdcd7be"
+  },
+  {
+   "hash": "0x862376a47e352dca4974b48bf956d230d6223520758114378acbfa6e7bc157ea",
+   "from": "0x320a09a5cafd9f8553f5e380079fd29981a4908b",
+   "to": "0x10ed43c718714eb63d5aa57b78b54704e256024e",
+   "wei": "250000000000000000000",
+   "plain": false,
+   "ok": true,
+   "block": 22842317,
+   "index": 13,
+   "created": null
+  },
+  {
+   "hash": "0xd0e1d0df4130427da4b206fbebec16816784b1ca675f1cfe8c8d14b9226f7833",
+   "from": "0x320a09a5cafd9f8553f5e380079fd29981a4908b",
+   "to": "0x10ed43c718714eb63d5aa57b78b54704e256024e",
+   "wei": "0",
+   "plain": false,
+   "ok": true,
+   "block": 22844210,
+   "index": 4,
+   "created": null
+  },
+  {
+   "hash": "0xd477f9f94f0cc1c48b231e425284ec22ddc66b5d50ead7d1cbb0ea62a3ead17e",
+   "from": "0x320a09a5cafd9f8553f5e380079fd29981a4908b",
+   "to": "0xb467b6b019ec9289b52f57ba0bfb09b8fc9b9ec1",
+   "wei": "360967468891775769504",
+   "plain": true,
+   "ok": true,
+   "block": 22844218,
+   "index": 58,
+   "created": null
+  },
+  {
+   "hash": "0xb625997b08037cbdb6fedbe330077d64548a8919d3a440323e4c635d20056105",
+   "from": "0xc8e0d568d213b2a53dce35505b8dd734e17ae2f4",
+   "to": "0xcb186da746aec66366a66f83bdf695460da39e33",
+   "wei": "18674558044972490",
+   "plain": true,
+   "ok": true,
+   "block": 136824604,
+   "index": 60,
+   "created": null
+  },
+  {
+   "hash": "0xe3ea21875b084ad11f475993985ccdf683a7acca774cd577738f3ef8362b3a61",
+   "from": "0xcb186da746aec66366a66f83bdf695460da39e33",
+   "to": "0x60ac47e3c9090d4233e1034f260913d3a07ed532",
+   "wei": "65799190098259904",
+   "plain": true,
+   "ok": true,
+   "block": 136961421,
+   "index": 87,
+   "created": null
+  },
+  {
+   "hash": "0xf4428e74ec52166712a9ebdc9bf724672a897aee599360169023766aef125e01",
+   "from": "0xc8e0d568d213b2a53dce35505b8dd734e17ae2f4",
+   "to": "0x60ac47e3c9090d4233e1034f260913d3a07ed532",
+   "wei": "8741077023622482000",
+   "plain": true,
+   "ok": true,
+   "block": 136963760,
+   "index": 126,
+   "created": null
+  },
+  {
+   "hash": "0xe6f8e6fbf9b2270bc4f788e16b889c6c50b9adc4a2828923fb14b0c83294b800",
+   "from": "0x60ac47e3c9090d4233e1034f260913d3a07ed532",
+   "to": null,
+   "wei": "0",
+   "plain": false,
+   "ok": true,
+   "block": 136961673,
+   "index": 11,
+   "created": "0x26bcb55d9caa9a8ac3e2ec2ce087f77999573395"
+  },
+  {
+   "hash": "0x9b737ffb0b4e132dbea634641e4546c4584810e354e54d5c15f8c3d9bed0060c",
+   "from": "0x60ac47e3c9090d4233e1034f260913d3a07ed532",
+   "to": "0x55f4c8aba71a1e923edc303eb4feff14608cc226",
+   "wei": "8208199999999998832",
+   "plain": false,
+   "ok": true,
+   "block": 136965532,
+   "index": 65,
+   "created": null
+  },
+  {
+   "hash": "0x70fa8be6ee592b3a518a3a2a992a6d1aff2cc0564787a9ad68c36f0825dfc9d7",
+   "from": "0x60ac47e3c9090d4233e1034f260913d3a07ed532",
+   "to": "0x55f4c8aba71a1e923edc303eb4feff14608cc226",
+   "wei": "0",
+   "plain": false,
+   "ok": true,
+   "block": 139317225,
+   "index": 36,
+   "created": null
+  },
+  {
+   "hash": "0xa7f0a3db843ad679792b164cbc067bf3b93cff96a82a787950403f73e39d00ba",
+   "from": "0x60ac47e3c9090d4233e1034f260913d3a07ed532",
+   "to": "0xc8e0d568d213b2a53dce35505b8dd734e17ae2f4",
+   "wei": "34914593794659399903",
+   "plain": true,
+   "ok": true,
+   "block": 139321814,
+   "index": 71,
+   "created": null
+  },
+  {
+   "hash": "0x20072811f64fb2fb63ded4dd6d3c6890fe262aa9d545ff8084748afe0e683131",
+   "from": "0x5d4cc96d5a0c315f32997c06a81276c55e020004",
+   "to": null,
+   "wei": "0",
+   "plain": false,
+   "ok": true,
+   "block": 136849787,
+   "index": 60,
+   "created": "0x9734885b8c150ada3a76efcdb75c5c5e2a7f4caf"
+  },
+  {
+   "hash": "0x3ac3421f8ab51bf874173eabfe29c675a844cd79c56478e99ab636cc012318ea",
+   "from": "0x49161494f91837a5c5f90ecbfb7cc2009900a26f",
+   "to": "0x6f3eb9447e45c5cd510c50ba22891e3a44fa16d2",
+   "wei": "0",
+   "plain": false,
+   "ok": true,
+   "block": 137969028,
+   "index": 25,
+   "created": null
+  },
+  {
+   "hash": "0x4963c1db7ee64fc71b889cb70bd6494c4efc4f0a1bb82575252c8be7c765ab5c",
+   "from": "0xc1f21fd3f9e2bf3dcd82e66b81846f561da3cb60",
+   "to": null,
+   "wei": "0",
+   "plain": false,
+   "ok": true,
+   "block": 138315967,
+   "index": 7,
+   "created": "0xaa3a09a505ca3a11db6c14f89e7bab39bb0fa9f1"
+  },
+  {
+   "hash": "0x7680c09d23fd3e2122315c7d07e0f0d409403b2d822cad7f248e9355df39bc7c",
+   "from": "0xc1f21fd3f9e2bf3dcd82e66b81846f561da3cb60",
+   "to": "0x60ac47e3c9090d4233e1034f260913d3a07ed532",
+   "wei": "15658899179235263277",
+   "plain": true,
+   "ok": true,
+   "block": 139320956,
+   "index": 75,
+   "created": null
+  },
+  {
+   "hash": "0x358494ea2eb30efe9c87faf21c966e30989eb57a3a8c85c08863b45e29325cfb",
+   "from": "0xc8e9a94e34c025a5223dda370dbfb0d6807ae2f4",
+   "to": "0xcb186da746aec66366a66f83bdf695460da39e33",
+   "wei": "186745580449",
+   "plain": true,
+   "ok": true,
+   "block": 136824815,
+   "index": 140,
+   "created": null
+  }
+ ],
+ "pools": {
+  "heroworld-2022": {
+   "token": "0xe0801fdfe1c76272d3ea33cab38bc6f85c59dcc8",
+   "openedBy": "0xf63497643ff8738e595ea30d71de83fd8d4ca174",
+   "at": {
+    "block": 20246827,
+    "index": 5
+   },
+   "coin": "BNB",
+   "put": "160000000000000000000",
+   "left": "2887272130191185"
+  },
+  "npdoge3-2022": {
+   "token": "0x484458e95305218abfbcea8a6920e9023fdcd7be",
+   "openedBy": "0x320a09a5cafd9f8553f5e380079fd29981a4908b",
+   "at": {
+    "block": 22842317,
+    "index": 13
+   },
+   "coin": "BNB",
+   "put": "250000000000000000000",
+   "left": "1879824461084067"
+  },
+  "take-a-2026": {
+   "token": "0x26bcb55d9caa9a8ac3e2ec2ce087f77999573395",
+   "openedBy": "0x60ac47e3c9090d4233e1034f260913d3a07ed532",
+   "at": {
+    "block": 136965532,
+    "index": 65
+   },
+   "coin": "BNB",
+   "put": "8208199999999998832",
+   "left": "0"
+  }
+ }
+}

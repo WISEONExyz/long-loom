@@ -2,7 +2,7 @@
 
 ## 1A. Detect a shielded testnet payment
 
-**3 of 3 payments detected, 23 Dec 2026.** Still to do: match these claim codes against the ones the send page recorded.
+**Passed: 3 of 3 payments detected, 23 Dec 2026.** Each claim code and transaction ID matches what the send page recorded.
 
 Read with the treasury's viewing key only, using `scripts/zb/read-deposits.ts`. Each amount was 0.01 TAZ, and each memo
 was readable and held a valid claim code and refund address.
@@ -14,7 +14,17 @@ was readable and held a valid claim code and refund address.
 | `E63A9ND9BYKA8JVW` | 4,777,715 | 23:12:11 | `be30b6399ede88810bce6b89829c82eac424f51f5401133f8c17a6723a8e0340` |
 
 All three were also found in the same blocks on `zcash-testnet.chainsafe.dev` and `tee.testnet.unsafe.zec.rocks`.
-Scanning about 200 blocks took around 2 seconds. Time from sending to detection: not measured yet.
+Scanning about 200 blocks took around 2 seconds. 
+
+| Claim code | Click to sent (approval included) | Sent, by the page clock (UTC) | Block time (UTC) |
+|---|---|---|---|
+| `0MF39MPRMF5TA428` | 36 s | 22:57:45 | 22:57:47 |
+| `ASRZ6TGVJHK84GTY` | 40 s | 23:01:03 | 23:01:01 |
+| `E63A9ND9BYKA8JVW` | 64 s | 23:12:11 | 23:12:11 |
+
+Block times are set by miners, so a few seconds either way means little. The third payment had been read with the viewing key
+within 55 seconds of being sent. The first two were not timed. Five earlier attempts were recorded as rejected in the wallet;
+none of their codes reached the treasury.
 
 - **Wallet:** Noir 2.3.0 on Testnet, using `zcash-testnet.chainsafe.dev`. The older 1.0.40 build has no NU8 support.
 - **Send page:** `/bnb/test-payment`
@@ -63,3 +73,20 @@ No node returned only the 2026 hashes. In a one-hash probe, `bsc.meowrpc.com` an
 - `poolExitCandidate` hashes exist, succeeded and were sent by the creator. They have not been
   decoded, and the pools have not been checked for being empty.
 - The real creator of the `mst-2026` token has not been looked up.
+
+## Phase 2. Trail checker
+
+**43 of 43 tests passed, 24 Dec 2026.** Run them offline with `npx tsx scripts/zb/check-trail.ts`. The chain data is saved in
+`src/lib/zb/fixtures/chain.json`; refresh it with `npx tsx scripts/zb/snapshot-trails.ts`.
+
+| Pool | Put in | Left on 24 Dec 2026 |
+|---|---|---|
+| HeroWorld | 160 BNB | 0.0029 BNB |
+| NPDOGE3 | 250 BNB | 0.0019 BNB |
+| TAKE-A | 8.2 BNB | 0 |
+
+- HeroWorld and NPDOGE3 were emptied by the creator **selling** far more tokens than the pool held, not by removing liquidity.
+- MST was created by `0x5d4cc96d5a0c315f32997c06a81276c55e020004`, not by the attacker. Its pool went from 1,559,893 to
+  188,157 USDT in the attack transaction and held 79 USDT on 24 Dec.
+- "Drained" means under 1% of what was put in is left. That limit is ours.
+- Pools read so far: PancakeSwap V2 against BNB or USDT, and full-range Infinity pools against BNB. Others count as unknown.
