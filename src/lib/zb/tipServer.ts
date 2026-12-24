@@ -108,11 +108,20 @@ async function sharedScan() {
   await scanning;
 }
 
+/** Published yet? Paid yet? Left out if 004_zb_batches.sql hasn't been run. */
+async function progress(tip: Tip): Promise<{ recorded?: boolean; paid?: boolean }> {
+  const [t, d] = await Promise.all([
+    db().from("zb_tips").select("recorded").eq("code", tip.code).maybeSingle(),
+    db().from("zb_deposits").select("payout_txid").eq("txid", tip.txid!).maybeSingle(),
+  ]);
+  return t.error || d.error ? {} : { recorded: !!t.data?.recorded, paid: !!d.data?.payout_txid };
+}
+
 /** What the tipster sees. null when there's no such code. */
 export async function tipStatus(code: string): Promise<TipView | null> {
   const tip = await store.getTip(code);
   if (!tip) return null;
-  if (tip.status !== "awaiting") return viewOf(tip, new Date());
+  if (tip.status !== "awaiting") return { ...viewOf(tip, new Date()), ...(await progress(tip)) };
   await sharedScan();
   return viewOf((await store.getTip(code)) ?? tip, new Date());
 }

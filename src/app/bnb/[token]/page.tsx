@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { Suspense } from "react";
+import { cache, Suspense } from "react";
 import { findBnbAddress } from "@/lib/zb/address";
 import { getLaunch, getMarket, getPools } from "@/lib/zb/data";
+import { publicRecords, type PublicRecord } from "@/lib/zb/batchServer";
 import { zbEnabled } from "@/lib/zb/enabled";
 import { findings, KNOWN_TOKENS, type Findings, type KnownToken } from "@/lib/zb/proven";
 import { percent, statusOf, usd, type Status } from "@/lib/zb/status";
@@ -103,6 +104,8 @@ async function Check({ params }: Pick<Props, "params">) {
           <Proof token={token} pools={pools} known={!!known} />
         </Suspense>
 
+        <Suspense fallback={null}><Records token={token} /></Suspense>
+
         <article className="card c6 in">
           <h2 className="h3">What we can&apos;t see</h2>
           <ul style={{ margin: "12px 0 0", paddingLeft: 20, listStyle: "disc", fontSize: 15 }}>
@@ -128,11 +131,13 @@ async function Proof({ token, pools, known }: { token: string; pools: Parameters
   // Proven tokens already come with their launch transaction
   const launch = known ? null : await getLaunch(token);
   const f = findings(token, pools, launch?.from ?? null);
+  // A link proven by a tip isn't in the built-in list, so don't say there are none
+  const tipped = f.loop.state === "none" && !f.loop.drained && !f.repeats.length && !f.links.length && !!(await records(token))?.length;
   const repeats = f.repeats.filter((r) => !f.links.some((l) => l.other.token === r.token)); // linked ones are shown below, with their proof
   return (
     <article className={`card c12 in${f.repeats.length ? " notice" : ""}`}>
       <p className="lbl">What we can prove</p>
-      <h2 className="disp h2" style={{ marginTop: 8 }}>{f.headline}</h2>
+      <h2 className="disp h2" style={{ marginTop: 8 }}>{tipped ? "Linked to another token. See the public record below." : f.headline}</h2>
       {f.known?.outside && <p style={{ marginTop: 12 }}>{f.known.outside.text} <Tx hash={f.known.outside.hash} /></p>}
 
       {repeats.length > 0 && (
@@ -159,6 +164,36 @@ async function Proof({ token, pools, known }: { token: string; pools: Parameters
             : "We couldn't find who launched it just now, so we couldn't compare that wallet with the proven ones. Try again in a minute."}
         </p>
       )}
+    </article>
+  );
+}
+
+/** null = couldn't check */
+const records = cache((token: string): Promise<PublicRecord[] | null> => publicRecords(token).catch((e) => { console.error("records failed", (e as Error).message.slice(0, 200)); return null; }));
+
+async function Records({ token }: { token: string }) {
+  const list = await records(token);
+  if (list && !list.length) return null;
+  return (
+    <article className="card c12 in">
+      <p className="lbl">Public record · BSC testnet</p>
+      <h2 className="h3" style={{ marginTop: 8 }}>Links proven by private tips</h2>
+      {!list && <p className="muted" style={{ marginTop: 10 }}>We couldn&apos;t check the public record just now.</p>}
+      {list?.map((r) => {
+        const known = KNOWN_TOKENS.find((k) => k.token === r.other);
+        return (
+          <div key={r.tipId} style={{ marginTop: 16 }}>
+            <TokenLink t={known ?? { token: r.other, name: "Linked token" }} />
+            <p style={{ marginTop: 8, fontSize: 15 }}>{r.how === "direct-transfer"
+              ? "The wallet that created one token sent 1 BNB or more to the wallet that created the other."
+              : "One main wallet paid both creators before launch, and both sent BNB back to it."}</p>
+            <p style={{ marginTop: 6, display: "flex", flexWrap: "wrap", gap: "4px 14px" }}>{r.proof.map((h) => <Tx key={h} hash={h} />)}</p>
+            <p className="hint" style={{ marginTop: 8 }}>
+              ✓ <a href={`https://testnet.bscscan.com/tx/${r.txHash}`} target="_blank" rel="noopener noreferrer">Recorded on BSC testnet</a> · {r.paid ? "✓ Tipster paid, in test coins" : "Payout still to come"}
+            </p>
+          </div>
+        );
+      })}
     </article>
   );
 }

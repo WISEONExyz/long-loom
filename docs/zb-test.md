@@ -122,3 +122,12 @@ No node returned only the 2026 hashes. In a one-hash probe, `bsc.meowrpc.com` an
 - It has no field for the Zcash txid, claim code, deposit time or refund address.
 - Tests: `cd contracts/zb && forge test` (17, two of them on 1,000 random inputs). Needs Foundry, and `npm install` for OpenZeppelin 5.6.1.
 - Not deployed yet.
+
+## Phase 5, part 2: batches and payouts (24 Dec 2026)
+
+- Setup: run `supabase/migrations/004_zb_batches.sql` after 003. Env: `ZB_REGISTRY_ADDRESS`, `ZB_BSC_OPERATOR_KEY` (testnet-only wallet), `ZB_WATCHER_SECRET`, `ZB_ADMIN_SECRET` (24 characters or more), and optionally `ZB_BSC_RPC_URL`.
+- One hourly job, on the hour: `GET /api/bnb/cron/batch` with `Authorization: Bearer $ZB_WATCHER_SECRET`. It finds deposits every time and publishes only in the hour after 00:00 and 12:00 UTC, taking tips claimed at least an hour before. It replaces the separate deposit job.
+- `/bnb/admin`: what's owed, a demo button that publishes now, and a place to note each payout. Payouts are sent by hand from Noir. The reward is 0.01 TAZ on top of the deposit.
+- Offline tests: `npx tsx scripts/zb/check-batch.ts` (8).
+- Run against a local chain with the real contract and a stand-in database (34 checks): two runs at once made one transaction; a lost transaction was sent again, not twice; a used nonce, a paused contract and an abandoned run all put tips back in the queue.
+- Not done yet: deploying to BSC testnet, and a payout with real TAZ.

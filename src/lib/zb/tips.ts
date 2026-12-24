@@ -50,7 +50,7 @@ export async function settle(store: TipStore, d: Deposit): Promise<Outcome | nul
   return refund("extra");
 }
 
-export type TipView = { state: "waiting" | "expired" | "queued" | "refund"; reason: Reason | null; expiresAt: string };
+export type TipView = { state: "waiting" | "expired" | "queued" | "refund"; reason: Reason | null; expiresAt: string; recorded?: boolean; paid?: boolean };
 export const viewOf = (t: Tip, now: Date): TipView => ({
   state: t.status !== "awaiting" ? t.status : now.getTime() > Date.parse(t.expiresAt) + DRIFT_MS ? "expired" : "waiting",
   reason: t.reason, expiresAt: t.expiresAt,

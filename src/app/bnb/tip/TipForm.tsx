@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { findBnbAddress } from "@/lib/zb/address";
+import { BATCH_TIMES } from "@/lib/zb/batch";
 import { AccountChanged, connectNoir, errorText, installedNoir, lostAccess, payDeposit } from "@/lib/zb/noirPay";
 import type { Reason, TipView } from "@/lib/zb/tips";
 import { findHashes, MAX_HASHES } from "@/lib/zb/verifyTip";
@@ -143,11 +144,13 @@ function Pay({ tip }: { tip: Saved }) {
   return (
     <section className="card stack in" style={{ gap: 14 }}>
       <h2 className="h3" ref={heading} tabIndex={-1} style={{ outline: "none" }}>
-        {state === "queued" ? "✓ Your tip is in." : state === "refund" ? "! We owe you a refund." : state === "expired" && !asked ? "This claim has expired." : tip.txid ? "Waiting for your payment…" : "✓ Your proof holds."}
+        {state === "queued" ? (view?.paid ? "✓ You've been paid." : view?.recorded ? "✓ Your tip is on the public record." : "✓ Your tip is in.") : state === "refund" ? (view?.paid ? "✓ Your refund was sent." : "! We owe you a refund.") : state === "expired" && !asked ? "This claim has expired." : tip.txid ? "Waiting for your payment…" : "✓ Your proof holds."}
       </h2>
       <div aria-live="polite" className="stack">
-        {state === "queued" && <p>We received your deposit. It will be sent back with your reward once the tip is recorded. Payouts are done by hand, so this isn&apos;t instant.</p>}
-        {state === "refund" && <p>{view?.reason ? REFUND[view.reason] : ""} Your deposit will be sent back to the address in your payment. Refunds are done by hand.</p>}
+        {state === "queued" && <p>{view?.paid ? "We sent your deposit and reward to the address in your payment."
+          : view?.recorded ? "It was published on BSC testnet. Next we send back your deposit with a reward. Payouts are done by hand, so this isn't instant."
+          : `We received your deposit. Tips are published together at ${BATCH_TIMES}, so yours is harder to link to your payment. Then we send back your deposit with a reward.`}</p>}
+        {state === "refund" && <p>{view?.reason ? REFUND[view.reason] : ""} {view?.paid ? "We sent your deposit back to the address in your payment." : "Your deposit will be sent back to the address in your payment. Refunds are done by hand."}</p>}
         {state === "expired" && (asked ? <p>The 30 minutes are up. If you paid in time, we&apos;ll still find it. If you paid late, you&apos;ll get a refund.</p> : <p>You didn&apos;t pay, so nothing was lost. Check your proof again to get a new claim code.</p>)}
         {state === "waiting" && !tip.txid && <p>{tip.text}</p>}
         {state === "waiting" && tip.txid && <p>Noir sent it. It shows up here after the next Zcash block, usually within 3 minutes. You can close this page.</p>}
