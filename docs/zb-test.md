@@ -115,3 +115,10 @@ No node returned only the 2026 hashes. In a one-hash probe, `bsc.meowrpc.com` an
 - Offline tests: `npx tsx scripts/zb/check-tips.ts` (16).
 - Run against a local stand-in database, live BNB Chain and Zcash testnet: the TAKE pair was accepted, an unrelated pair refused. The three payments from test 1A came out as queued, refund (link already proven) and refund (late).
 - The page was driven in Chrome with a pretend Noir. A tip paid from the page with the real Noir and the real database hasn't been done yet.
+
+## Phase 5, part 1: the contract (24 Dec 2026)
+
+- `contracts/zb/TipRegistry.sol`: a public list of proven links. Only the operator adds records, in batches of up to 50, one per token pair. The owner can pause it or replace the operator. It holds no money and refuses to deploy anywhere but BSC testnet (97) or a local test chain.
+- It has no field for the Zcash txid, claim code, deposit time or refund address.
+- Tests: `cd contracts/zb && forge test` (17, two of them on 1,000 random inputs). Needs Foundry, and `npm install` for OpenZeppelin 5.6.1.
+- Not deployed yet.
