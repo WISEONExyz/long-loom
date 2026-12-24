@@ -25,6 +25,11 @@ export default function BnbHome() {
         <div className="card c5 in"><BnbForm /></div>
       </section>
 
+      <section className="card row between in">
+        <div><h2 className="h3">Know two tokens that are linked?</h2><p className="muted" style={{ marginTop: 6 }}>Send the proof privately. Test coins only.</p></div>
+        <Link href="/bnb/tip" prefetch={false} className="btn ink">Send a private tip</Link>
+      </section>
+
       <section className="stack" aria-labelledby="proven">
         <h2 id="proven" className="h3">Checked so far</h2>
         <div className="grid">

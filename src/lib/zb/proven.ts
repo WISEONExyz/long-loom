@@ -4,6 +4,7 @@
 import chain from "./fixtures/chain.json";
 import trails from "./fixtures/trails.json";
 import { KNOWN_WALLETS } from "./knownWallets";
+import { pairKey } from "./tips";
 import { describeLoop, findLink, findLoop, formatBnb, type BnbTx, type Link, type Loop, type Pool } from "./trail";
 
 export type KnownToken = { token: string; name: string; note?: string; credit?: { text: string }; poolAdd?: string; outside?: { hash: string; text: string } };
@@ -88,3 +89,6 @@ export function findings(token: string, pools: Map<string, Pool>, launchedBy: st
     : "No proven links yet. That is not the same as safe.";
   return { known, loop, steps: stepsOf(loop), links, repeats, headline };
 }
+
+/** Links published before Dead Threads, so there's no reward for them. The TAKE link is open for tips. */
+export const PUBLISHED_PAIRS: ReadonlySet<string> = new Set([pairKey(hero.token, doge.token)]);

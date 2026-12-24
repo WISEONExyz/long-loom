@@ -107,3 +107,11 @@ No node returned only the 2026 hashes. In a one-hash probe, `bsc.meowrpc.com` an
 
 - The pool size is CoinGecko's total for the token. For TAKE-B its single-pool figure still said $14,019 after the pool was emptied on chain.
 - Launch senders are found by searching old blocks on one free node, `bsc-mainnet.public.blastapi.io`. If it's down, the page says so.
+
+## Phase 4: sending a tip (24 Dec 2026)
+
+- Page `/bnb/tip`. API: `POST /api/bnb/tips` (checks the proof, gives a claim code), `POST /api/bnb/tips/status` (looks for the deposit), `GET /api/bnb/cron/deposits` (finds deposits from closed pages; needs `ZB_WATCHER_SECRET`).
+- Setup: run `supabase/migrations/003_zb.sql` once in the Supabase SQL editor. The server needs `ZB_TREASURY_VIEWING_KEY`. `ZB_TREASURY_ADDRESS` is optional and must belong to that key.
+- Offline tests: `npx tsx scripts/zb/check-tips.ts` (16).
+- Run against a local stand-in database, live BNB Chain and Zcash testnet: the TAKE pair was accepted, an unrelated pair refused. The three payments from test 1A came out as queued, refund (link already proven) and refund (late).
+- The page was driven in Chrome with a pretend Noir. A tip paid from the page with the real Noir and the real database hasn't been done yet.
