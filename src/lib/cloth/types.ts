@@ -9,10 +9,10 @@ export interface TokenMetrics {
   volume24hUsd: number;
   liquidityUsd: number;
   holders: number;
-  /** % of supply held by the top 10 wallets, EXCLUDING liquidity pools (label "LP") */
-  top10ExLpPct: number;
-  /** % held by labelled LP wallets inside the top 10 */
-  lpPct: number;
+  /** % of supply held by the top 10 wallets, EXCLUDING liquidity pools (label "LP"); null without a holder list */
+  top10ExLpPct: number | null;
+  /** % held by labelled LP wallets inside the top 10; null without a holder list */
+  lpPct: number | null;
   /** developer holding %, null when CoinGecko doesn't know the developer */
   devPct: number | null;
   /** holder-count change over 7 days, %; null if no history */

@@ -1,10 +1,11 @@
 import "server-only";
 import { sendNotification, setVapidDetails } from "web-push";
-import { todaysCheck } from "./check";
+import { cgPlan } from "./cgPlan";
+import { todaysCheck, type Check } from "./check";
 import { siteUrl } from "./png";
 import { db } from "./supabase";
 import { stateOf } from "./watch";
-import { evaluate, rulesFrom, type Alert, type RuleId, type WatchState } from "./watchRules";
+import { duePick, evaluate, rulesFrom, type Alert, type RuleId, type WatchState } from "./watchRules";
 
 // Alerts: the cron re-reads watched tokens, applies the rules, and sends browser (Web Push) and Telegram messages.
 // Every alert ends "Data by Coingecko API" and links to the verdict.
@@ -72,14 +73,25 @@ export async function runWatchCron(now = new Date()) {
   const { data, error } = await supa.from("watches").select("id, watcher_id, token, rules, last_state, last_notified");
   if (error) throw new Error(`Supabase read watches failed: ${error.message}`);
   const rows = (data ?? []) as WatchRow[];
-  const tokens = [...new Set(rows.map((r) => r.token))].slice(0, MAX_TOKENS_PER_RUN);
+  const all = [...new Set(rows.map((r) => r.token))];
+  const demo = cgPlan().demo;
+  // Free plan: one token an hour. The latest attempt counts, whichever watcher's row holds it.
+  const tokens = demo
+    ? duePick(all.map((token) => ({ token, checkedAt: rows.filter((r) => r.token === token).map((r) => r.last_state?.checkedAt ?? "").sort().at(-1) || null })), now)
+    : all.slice(0, MAX_TOKENS_PER_RUN);
   const chats = new Map<string, number | null>();
   let checked = 0, alerts = 0, failed = 0;
 
   for (const token of tokens) {
-    let check;
-    try { check = await todaysCheck(token); } catch { failed++; continue; }
-    if (check.stale) { failed++; continue; } // never alert on stale data
+    let check: Check | null = null;
+    try { check = await todaysCheck(token); } catch { /* counted below */ }
+    if (!check || check.stale) { // never alert on stale data
+      failed++;
+      // Note the attempt, so a token that keeps failing waits its turn instead of blocking the others
+      if (demo) for (const row of rows.filter((r) => r.token === token && r.last_state))
+        await supa.from("watches").update({ last_state: { ...row.last_state, checkedAt: now.toISOString() } }).eq("id", row.id);
+      continue;
+    }
     checked++;
     for (const row of rows.filter((r) => r.token === token)) {
       const state = stateOf(check, row.last_state);
@@ -88,7 +100,7 @@ export async function runWatchCron(now = new Date()) {
         alerts++;
         await deliver(row.watcher_id, token, a, chats);
       }
-      const up = await supa.from("watches").update({ last_state: res.state, last_notified: res.lastNotified }).eq("id", row.id);
+      const up = await supa.from("watches").update({ last_state: demo ? { ...res.state, checkedAt: now.toISOString() } : res.state, last_notified: res.lastNotified }).eq("id", row.id);
       if (up.error) console.error("watch update failed", row.id, up.error.message);
     }
   }

@@ -1,4 +1,5 @@
 import "server-only";
+import { byPlan } from "./cgPlan";
 import { cg } from "./coingecko";
 
 // "Is this the real one?" — every Solana token trading under a name, from CoinGecko only.
@@ -27,6 +28,8 @@ type Multi = { data?: { attributes: { address: string; total_reserve_in_usd: str
 type Info = { data?: { attributes?: { holders?: { count?: number | null } } } };
 
 const HOLDER_LOOKUPS = 12;
+/** Copycat lists change slowly: 6 hours on the free plan */
+const DEMO_CACHE_S = 21_600;
 const norm = (s: string) => s.toLowerCase().replace(/^\$/, "").replace(/[^a-z0-9]/g, "");
 
 export function cleanName(q: string) {
@@ -40,7 +43,7 @@ export async function findCopycats(query: string): Promise<Copycats> {
 
   const pages = await Promise.all([1, 2].map((page) =>
     cg<{ data?: SearchPool[]; included?: Included[] }>(
-      `/onchain/search/pools?query=${encodeURIComponent(q)}&network=solana&include=base_token&page=${page}`, 600,
+      `/onchain/search/pools?query=${encodeURIComponent(q)}&network=solana&include=base_token&page=${page}`, byPlan(600, DEMO_CACHE_S),
     ).catch(() => ({ data: [], included: [] }))));
 
   // Tokens whose symbol or name matches the query exactly (ignoring case, $ and punctuation)
@@ -64,7 +67,7 @@ export async function findCopycats(query: string): Promise<Copycats> {
 
   // One batch call: total liquidity across all pools + listed status
   const addrs = [...tokens.keys()].slice(0, 30);
-  const multi = await cg<Multi>(`/onchain/networks/solana/tokens/multi/${addrs.join(",")}`, 600).catch(() => ({ data: [] }) as Multi);
+  const multi = await cg<Multi>(`/onchain/networks/solana/tokens/multi/${addrs.join(",")}`, byPlan(600, DEMO_CACHE_S)).catch(() => ({ data: [] }) as Multi);
   for (const m of multi.data ?? []) {
     const t = tokens.get(m.attributes.address);
     if (!t) continue;
@@ -79,8 +82,8 @@ export async function findCopycats(query: string): Promise<Copycats> {
   list.sort((a, b) => Number(b.listed) - Number(a.listed) || b.poolUsd - a.poolUsd);
 
   // Holder counts for the top ones (one lookup each)
-  await Promise.all(list.slice(0, HOLDER_LOOKUPS).map(async (c) => {
-    const info = await cg<Info>(`/onchain/networks/solana/tokens/${c.address}/info`, 600).catch(() => null);
+  await Promise.all(list.slice(0, byPlan(HOLDER_LOOKUPS, 3)).map(async (c) => {
+    const info = await cg<Info>(`/onchain/networks/solana/tokens/${c.address}/info`, byPlan(600, DEMO_CACHE_S)).catch(() => null);
     c.holders = info?.data?.attributes?.holders?.count ?? null;
   }));
 
@@ -96,7 +99,7 @@ export async function copycatSummary(symbol: string, address: string): Promise<{
   if (!want) return null;
   try {
     const p = await cg<{ data?: SearchPool[]; included?: Included[] }>(
-      `/onchain/search/pools?query=${encodeURIComponent(cleanName(symbol))}&network=solana&include=base_token&page=1`, 600);
+      `/onchain/search/pools?query=${encodeURIComponent(cleanName(symbol))}&network=solana&include=base_token&page=1`, byPlan(600, DEMO_CACHE_S));
     const seen = new Map<string, boolean>();
     for (const i of p.included ?? []) if (i.type === "token" && (norm(i.attributes.symbol) === want || norm(i.attributes.name) === want)) seen.set(i.attributes.address, !!i.attributes.coingecko_coin_id);
     const realIsListed = seen.get(address) ?? false;

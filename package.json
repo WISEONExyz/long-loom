@@ -13,6 +13,7 @@
     "test:risk": "tsx scripts/check-risk.ts",
     "test:seal": "tsx --env-file=.env.local scripts/test-seal.ts",
     "verify:seal": "tsx scripts/verify-seal.ts",
+    "test:plan": "tsx --conditions=react-server scripts/check-cg-plan.ts",
     "test:watch": "tsx scripts/check-watch.ts",
     "typecheck": "next typegen && tsc --noEmit"
   },

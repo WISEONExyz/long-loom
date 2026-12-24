@@ -5,6 +5,7 @@ import { CheckForm } from "@/components/CheckForm";
 import { HomeCheck } from "@/components/HomeCheck";
 import { InstallCard } from "@/components/Pwa";
 import { LevelPill } from "@/components/risk-ui";
+import { byPlan, cgPlan } from "@/lib/cgPlan";
 import { todaysCheck } from "@/lib/check";
 import { PROVERBS } from "@/lib/cloth/reading";
 
@@ -17,7 +18,7 @@ const EXAMPLES = [
 
 const STEPS = [
   { n: 1, title: "Check", body: "Paste or share an address. Get a plain verdict: who holds it, what happens if they sell, what the creator can still do." },
-  { n: 2, title: "Watch", body: "Pick rules. Long Loom checks every 15 minutes and pings your browser or Telegram when something changes." },
+  { n: 2, title: "Watch", body: `Pick rules. Long Loom checks ${byPlan("every 15 minutes", "in turn, one token an hour,")} and pings your browser or Telegram when something changes.` },
   { n: 3, title: "Seal", body: "Sign with your wallet to keep today's reading on Solana, with who called it. Others can sign as witnesses." },
 ];
 
@@ -56,13 +57,16 @@ export default function Home() {
       </div>
 
       <section className="stack" aria-labelledby="ex">
-        <div className="row between"><h2 id="ex" className="h3">Try one</h2><span className="hint">Today&apos;s live verdicts</span></div>
+        <div className="row between"><h2 id="ex" className="h3">Try one</h2><span className="hint">{byPlan("Today's live verdicts", "Tap one for today's verdict")}</span></div>
         <div className="grid">
           {EXAMPLES.map((t) => (
             <div key={t.address} className="c4">
-              <Suspense fallback={<ExampleCard symbol={t.symbol} address={t.address} />}>
-                <LiveExample symbol={t.symbol} address={t.address} />
-              </Suspense>
+              {/* Three live checks per visit would use up the free plan's calls, so there they're plain links */}
+              {cgPlan().demo ? <ExampleCard symbol={t.symbol} address={t.address} live={false} /> : (
+                <Suspense fallback={<ExampleCard symbol={t.symbol} address={t.address} />}>
+                  <LiveExample symbol={t.symbol} address={t.address} />
+                </Suspense>
+              )}
             </div>
           ))}
         </div>
@@ -88,18 +92,18 @@ async function LiveExample({ symbol, address }: { symbol: string; address: strin
   return <ExampleCard symbol={c.metrics.symbol || symbol} address={address} level={c.risk.verdict.level} reason={c.risk.verdict.headline} />;
 }
 
-function ExampleCard({ symbol, address, level, reason }: { symbol: string; address: string; level?: Parameters<typeof LevelPill>[0]["level"]; reason?: string }) {
+function ExampleCard({ symbol, address, level, reason, live = true }: { symbol: string; address: string; live?: boolean; level?: Parameters<typeof LevelPill>[0]["level"]; reason?: string }) {
   return (
     <Link className="card in" href={`/oracle/${address}`} style={{ display: "flex", gap: 16, alignItems: "center", textDecoration: "none", color: "#2B1A12", padding: 16 }}>
       {/* eslint-disable-next-line @next/next/no-img-element -- generated PNG thumbnail */}
-      <img className="thumb" src={`/api/preview/${address}`} alt="" width={72} height={72} loading="lazy" />
+      {live && <img className="thumb" src={`/api/preview/${address}`} alt="" width={72} height={72} loading="lazy" />}
       <div style={{ minWidth: 0, flex: 1 }}>
         <div className="row between" style={{ gap: 8 }}>
           <span className="h3">{symbol}</span>
-          {level ? <LevelPill level={level} /> : <span className="pill un loading">Checking…</span>}
+          {level ? <LevelPill level={level} /> : live && <span className="pill un loading">Checking…</span>}
         </div>
         <p className="mono muted" style={{ marginTop: 2 }}>{short(address)}</p>
-        <p style={{ fontSize: 14, marginTop: 4 }}>{reason ?? "Reading today's data…"}</p>
+        <p style={{ fontSize: 14, marginTop: 4 }}>{reason ?? (live ? "Reading today's data…" : "Check its pool, recent selling and creator powers")}</p>
       </div>
     </Link>
   );

@@ -42,7 +42,11 @@ export async function todaysCheck(token: string) {
     }));
 
   const risk = assess({ metrics: reading.metrics, holders, authorities, pool: market.pool, trades: market.trades, now: new Date() });
-  return { ...reading, holders, authorities, pool: market.pool, risk };
+  // CoinGecko's own figure counts every kind of wallet, pools included. Shown with that label, never used in the verdict.
+  const share = parseFloat(String(info?.holders?.distribution_percentage?.top_10 ?? ""));
+  const top10WithPoolPct = reading.metrics.top10ExLpPct == null && Number.isFinite(share) ? share : null;
+
+  return { ...reading, top10WithPoolPct, holders, authorities, pool: market.pool, risk };
 }
 
 export type Check = Awaited<ReturnType<typeof todaysCheck>>;

@@ -23,9 +23,11 @@ const pct = (n: number) => `${n.toFixed(n >= 10 ? 0 : 1)}%`;
  */
 export function verdictFor(m: TokenMetrics): string {
   const trend = m.holderTrend7dPct;
-  if (m.top10ExLpPct >= 60) return "Concentrated ownership. Be careful.";
+  const top10 = m.top10ExLpPct;
+  if (top10 != null && top10 >= 60) return "Concentrated ownership. Be careful.";
   if ((m.devPct ?? 0) > 5) return "The developer still holds a large share. Be careful.";
-  if (m.top10ExLpPct >= 30) return "Fairly concentrated. Watch the biggest wallets.";
+  if (top10 == null) return "Not enough data on who holds it.";
+  if (top10 >= 30) return "Fairly concentrated. Watch the biggest wallets.";
   if (trend != null && trend <= -2) return "Widely held, but holders are leaving.";
   if (trend != null && trend > 0) return "Widely held and growing.";
   return "Widely held.";
@@ -38,9 +40,10 @@ export function readToken(m: TokenMetrics): Reading {
 
 function proverbFor(m: TokenMetrics): Omit<Reading, "verdict"> {
   const turnover = m.liquidityUsd > 0 ? m.volume24hUsd / m.liquidityUsd : 0;
+  const top10 = m.top10ExLpPct;
 
-  if (m.top10ExLpPct >= 60)
-    return { ...R.obaakofo, why: `The top 10 wallets hold ${pct(m.top10ExLpPct)} of ${m.symbol}, not counting the liquidity pool.` };
+  if (top10 != null && top10 >= 60)
+    return { ...R.obaakofo, why: `The top 10 wallets hold ${pct(top10)} of ${m.symbol}, not counting the liquidity pool.` };
 
   if ((m.devPct ?? 0) > 5)
     return { ...R.sankofa, why: `The developer still holds ${pct(m.devPct!)} of ${m.symbol}. Look back before you step in.` };
@@ -57,10 +60,10 @@ function proverbFor(m: TokenMetrics): Omit<Reading, "verdict"> {
   if (turnover >= 30)
     return { ...R.nkyinkyim, why: `${m.symbol} traded ${Math.round(turnover)}× its liquidity in a day.` };
 
-  if (m.top10ExLpPct < 30 && (m.holderTrend7dPct ?? 0) > 0)
-    return { ...R.nkonsonkonson, why: `No small group controls ${m.symbol}: the top 10 hold ${pct(m.top10ExLpPct)}, and holders grew ${pct(m.holderTrend7dPct!)} this week.` };
+  if (top10 != null && top10 < 30 && (m.holderTrend7dPct ?? 0) > 0)
+    return { ...R.nkonsonkonson, why: `No small group controls ${m.symbol}: the top 10 hold ${pct(top10)}, and holders grew ${pct(m.holderTrend7dPct!)} this week.` };
 
-  return { ...R.eseNeTekrema, why: `${m.symbol} is quiet: ${m.holders.toLocaleString("en")} holders, top 10 hold ${pct(m.top10ExLpPct)}.` };
+  return { ...R.eseNeTekrema, why: `${m.symbol} is quiet: ${m.holders.toLocaleString("en")} holders${top10 == null ? "" : `, top 10 hold ${pct(top10)}`}.` };
 }
 
 /** Every hand-written reading, for display (the home page marquee). */

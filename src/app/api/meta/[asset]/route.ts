@@ -24,7 +24,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ asset: 
           { trait_type: "Mood", value: spec.mood },
           { trait_type: "Strips", value: spec.strips },
           { trait_type: "Edge", value: spec.edge },
-          { trait_type: "Top 10 (ex-LP) %", value: m.top10ExLpPct },
+          { trait_type: "Top 10 (ex-LP) %", value: m.top10ExLpPct ?? "Not known" },
           { trait_type: "Date", value: recipe.date },
         ],
         properties: { category: "image", files: [{ uri: image, type: "image/png" }] },

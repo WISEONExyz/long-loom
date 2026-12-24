@@ -134,7 +134,7 @@ All numbers come from data we fetch. Missing → `unknown` ("not enough data"), 
 - **Sell pressure** (top pool's recent trades — CoinGecko, RPC fallback): sells ≥ 80% of USD volume in the last hour fail, ≥ 65% warn.
 - **Pool age** (top pool creation time): < 1 h fail, < 24 h warn.
 - **Turnover** (24h volume ÷ liquidity) ≥ 10 warn; **holders falling** over 7 days warn.
-- **Verdict**: `High risk` if any authority fails, top-10 ≥ 60%, biggest wallet > pool, dev > 5%, or sell pressure fails. `Caution` if any other fail or ≥ 2 warns. Else `Lower risk`. Never "safe".
+- **Verdict**: `High risk` if any authority fails, top-10 ≥ 60%, biggest wallet > pool, dev > 5%, or sell pressure fails. `Caution` if any other fail, ≥ 2 warns, or the top-10 share is unknown. Else `Lower risk`. Never "safe".
 - **Dump-risk**: top-5 non-LP holders' USD value vs `total_reserve_in_usd`, with the ratio.
 - **Safe size**: R = liquidity ÷ 2; `0.02 × R ÷ 0.98`, 2 significant figures, labelled an estimate; advise 1–2% slippage.
 - Test with AVA (7 Dec): top-10 ex-LP 70.6%, top-5 value $4.72M, pool $742,029 → High risk, ratio ≈ 6.4×, safe size ≈ $7,600.
