@@ -128,3 +128,11 @@ export async function publicRecords(token: string): Promise<PublicRecord[]> {
   return rows.map((r) => ({ tipId: r.tip_id, other: r.token_a === t ? r.token_b : r.token_a, how: r.how, proof: r.proof, txHash: tx.get(r.batch_id)!, paid: done.has(r.txid) }))
     .sort((a, b) => (a.tipId < b.tipId ? -1 : 1)); // by random ID, so the order says nothing about time
 }
+
+/** Every pair on the public record, for the cloth. [] when tips aren't set up. */
+export async function publicLinks(): Promise<[string, string][]> {
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY || !canPublish()) return [];
+  const r = await db().from("zb_tips").select("token_a, token_b").eq("recorded", true).order("tip_id").limit(500);
+  check(r.error, "read links");
+  return r.data!.map((t) => [t.token_a, t.token_b]);
+}

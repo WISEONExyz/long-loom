@@ -131,3 +131,10 @@ No node returned only the 2026 hashes. In a one-hash probe, `bsc.meowrpc.com` an
 - Offline tests: `npx tsx scripts/zb/check-batch.ts` (8).
 - Run against a local chain with the real contract and a stand-in database (34 checks): two runs at once made one transaction; a lost transaction was sent again, not twice; a used nonce, a paused contract and an abandoned run all put tips back in the queue.
 - Not done yet: deploying to BSC testnet, and a payout with real TAZ.
+
+## Phase 6: the cloth (24 Dec 2026)
+
+- `src/lib/zb/cloth.ts` draws one thread per token. Colours and patterns come from the token's address. A link that was published before us, or that's on the BSC testnet record, turns both threads dark and joins them with a red line. A link we only show on a token page (the TAKE pair, until its tip is recorded) stays bright.
+- Image: `GET /api/bnb/cloth` (PNG, cached 60 seconds), shown on `/bnb` with a download button. If the database can't be read it returns an error, never a cloth with links missing.
+- Offline tests: `npx tsx scripts/zb/check-cloth.ts` (6). One compares the drawing with a saved hash, so an accidental change to the look fails.
+- Run against a local chain: a queued tip changed nothing; publishing its batch turned the TAKE threads dark.
