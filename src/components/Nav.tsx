@@ -12,6 +12,7 @@ const TABS = [
   { href: "/watch", label: "Watch", phone: "Watch", icon: IconBell, match: (p: string) => p.startsWith("/watch") },
   { href: "/receipts", label: "Receipts", phone: "Receipts", icon: IconReceipt, match: (p: string) => p.startsWith("/receipts") || p.startsWith("/cloth") || p.startsWith("/caller") },
   { href: "/account", label: "Account", phone: "Me", icon: IconMe, match: (p: string) => p.startsWith("/account") },
+  ...(process.env.NEXT_PUBLIC_ZB_ENABLED === "1" ? [{ href: "/bnb", label: "BNB", phone: "BNB", icon: IconCheck, match: (p: string) => p.startsWith("/bnb") }] : []),
 ];
 
 /** Desktop: sticky top bar. Phone (<768px): compact header. */

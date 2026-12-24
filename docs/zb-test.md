@@ -90,3 +90,20 @@ No node returned only the 2026 hashes. In a one-hash probe, `bsc.meowrpc.com` an
   188,157 USDT in the attack transaction and held 79 USDT on 24 Dec.
 - "Drained" means under 1% of what was put in is left. That limit is ours.
 - Pools read so far: PancakeSwap V2 against BNB or USDT, and full-range Infinity pools against BNB. Others count as unknown.
+
+## Phase 3. The check page (`/bnb`)
+
+**16 of 16 rule tests passed, 24 Dec 2026** (`npx tsx scripts/zb/check-status.ts`, offline). Opened with live data the same day:
+
+| Token | Status | What the page proves |
+|---|---|---|
+| HeroWorld | Dead | 455.94 BNB sent back; same main wallet as NewpolitonDoge |
+| NewpolitonDoge | Dead | 360.96 BNB sent back; same main wallet as HeroWorld |
+| TAKE-A | Dead | 34.91 BNB sent back; linked to TAKE-B |
+| TAKE-B | Dead | Linked to TAKE-A by 15.65 BNB |
+| MST | Dead | Drained. No creator loop found. |
+| FLOKI | Alive | No proven links yet |
+| CAKE | Not enough data | No proven links yet (GoPlus gave no sell tax) |
+
+- The pool size is CoinGecko's total for the token. For TAKE-B its single-pool figure still said $14,019 after the pool was emptied on chain.
+- Launch senders are found by searching old blocks on one free node, `bsc-mainnet.public.blastapi.io`. If it's down, the page says so.

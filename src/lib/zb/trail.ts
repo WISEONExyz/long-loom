@@ -16,7 +16,8 @@ export type BnbTx = Position & {
 };
 export type Pool = {
   token: string;
-  openedBy: string;
+  /** null when unknown: such a pool can show a drain but never complete a loop */
+  openedBy: string | null;
   at: Position;
   coin: "BNB" | "USDT";
   /** Base coin put in when it opened, and what is there now (18 decimals) */
@@ -68,7 +69,7 @@ export function findLoop(token: string, allTxs: BnbTx[], pool: Pool | null): Loo
   const drained = ownPool !== null && ownPool.put > BigInt(0) && ownPool.left * BigInt(100) < ownPool.put * DRAINED_BELOW_PCT;
   const none: Loop = { state: "none", creator: launch?.from ?? null, mainWallet: null, middleWallet: null, drained, inWei: BigInt(0), backWei: BigInt(0), proof: [] };
   // A pool someone else opened says nothing about the creator, so it can't complete a loop
-  if (!launch || !ownPool || lower(ownPool.openedBy) !== launch.from) return none;
+  if (!launch || !ownPool || ownPool.openedBy === null || lower(ownPool.openedBy) !== launch.from) return none;
 
   const creator = launch.from;
   const transfers = txs.filter(isTransfer);

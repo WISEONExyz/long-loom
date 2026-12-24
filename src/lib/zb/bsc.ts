@@ -103,3 +103,56 @@ export async function fetchPool(token: string, addHash: string): Promise<Pool | 
   }
   return null;
 }
+
+/** What a V2 pair holds of USDT right now. */
+export async function fetchUsdtIn(pair: string): Promise<bigint> {
+  const left = await call("0x55d398326f99059ff775485246999027b3197955", `0x70a08231${wordOf(pair)}`);
+  if (!left || left === "0x") throw new Error("Couldn't read the pool");
+  return BigInt(left);
+}
+
+/** Of the free nodes, only this one still answers questions about old blocks. */
+const ARCHIVE = "https://bsc-mainnet.public.blastapi.io";
+
+async function hasCode(address: string, block: number): Promise<boolean> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const res = await fetch(ARCHIVE, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_getCode", params: [address, `0x${block.toString(16)}`] }),
+        signal: AbortSignal.timeout(6_000),
+      });
+      const body = (await res.json()) as { result?: string };
+      if (typeof body.result !== "string") throw new Error("No answer about an old block");
+      return body.result.length > 2;
+    } catch (e) { if (attempt === 1) throw e; }
+  }
+}
+
+/**
+ * Who sent the transaction that created a contract. For a launchpad token that's the person using the launchpad,
+ * not the launchpad itself. Finds the first block with the contract's code, 8 guesses at a time: about 70 small
+ * requests and 3 seconds, so cache it for good. null when the address isn't a contract. Throws when a node fails.
+ */
+export async function findLaunch(token: string): Promise<{ hash: string; from: string } | null> {
+  const t = token.toLowerCase();
+  const tip = await rpc<string>("eth_blockNumber", []);
+  if (!tip) throw new Error("No latest block");
+  let without = 0, having = Number(tip) - 5; // nodes can be a few blocks apart
+  if (!(await hasCode(t, having))) return null;
+  while (having - without > 1) {
+    const count = Math.min(8, having - without - 1), low = without, gap = having - without;
+    const guesses = Array.from({ length: count }, (_, i) => low + Math.floor((gap * (i + 1)) / (count + 1)));
+    const found = (await Promise.all(guesses.map((b) => hasCode(t, b)))).indexOf(true);
+    if (found === -1) without = guesses[count - 1];
+    else {
+      having = guesses[found];
+      if (found > 0) without = guesses[found - 1];
+    }
+  }
+  const receipts = await rpc<(RawReceipt & { transactionHash: string; from: string })[]>("eth_getBlockReceipts", [`0x${having.toString(16)}`]);
+  const hit = receipts?.find((r) => r.contractAddress?.toLowerCase() === t) ?? receipts?.find((r) => r.logs.some((l) => l.address.toLowerCase() === t));
+  if (!hit) throw new Error("Launch transaction not found in its block");
+  return { hash: hit.transactionHash, from: hit.from.toLowerCase() };
+}
