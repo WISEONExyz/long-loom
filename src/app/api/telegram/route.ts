@@ -84,7 +84,7 @@ export async function POST(req: Request) {
     const caption = [
       `${SYM[v.level]} ${c.metrics.symbol}: ${v.level}`,
       `${v.headline}.`,
-      `Top 10 wallets hold ${c.metrics.top10ExLpPct.toFixed(1)}% (not counting the pool).`,
+      c.metrics.top10ExLpPct == null ? "Who holds it: not enough data." : `Top 10 wallets hold ${c.metrics.top10ExLpPct.toFixed(1)}% (not counting the pool).`,
       c.risk.dumpRisk ? `Top 5 wallets hold ${c.risk.dumpRisk.ratio.toFixed(1)}× what the pool can pay.` : null,
       `We can't see wallets controlled by the same person. Not advice.`,
       link,

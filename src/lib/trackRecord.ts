@@ -1,6 +1,7 @@
 import "server-only";
 import { thenVsNow, median, type Row } from "./caller";
 import { cacheLife } from "next/cache";
+import { byPlan, cgPlan } from "./cgPlan";
 import { cg } from "./coingecko";
 import type { RiskLevel } from "./risk";
 import { cluster } from "./solana";
@@ -40,9 +41,9 @@ export async function trackRecord(): Promise<TrackRecord> {
 
   // Holders now: one CoinGecko lookup per token (cached 1 h), capped
   const holdersNow = new Map<string, number>();
-  const tokens = [...new Set(calls.filter((c) => c.holdersThen != null).map((c) => c.token))].slice(0, HOLDER_LOOKUPS);
+  const tokens = [...new Set(calls.filter((c) => c.holdersThen != null).map((c) => c.token))].slice(0, byPlan(HOLDER_LOOKUPS, 10));
   await Promise.all(tokens.map(async (t) => {
-    const info = await cg<Info>(`/onchain/networks/solana/tokens/${t}/info`, 3600).catch(() => null);
+    const info = await cg<Info>(`/onchain/networks/solana/tokens/${t}/info`, byPlan(3600, 86_400)).catch(() => null);
     const n = info?.data?.attributes?.holders?.count;
     if (n != null) holdersNow.set(t, n);
   }));
@@ -66,9 +67,10 @@ export async function trackRecord(): Promise<TrackRecord> {
   return { levels, fetchedAt: new Date().toISOString(), minSample: MIN_SAMPLE, minAgeHours: MIN_AGE_HOURS };
 }
 
-/** For pages: the same record, cached for about an hour so the verdict page doesn't rebuild it per visit. */
+/** For pages: the same record, cached for about an hour (a day on the free plan) so the verdict page doesn't rebuild it per visit. */
 export async function cachedTrackRecord(): Promise<TrackRecord> {
   "use cache";
-  cacheLife("hours");
+  if (cgPlan().demo) cacheLife("days");
+  else cacheLife("hours");
   return trackRecord();
 }

@@ -46,9 +46,9 @@ export function legendFor(m: TokenMetrics, spec: ClothSpec): LegendRow[] {
       feature: "Lopsided strip",
       looks:
         spec.dominantStrip != null ? "One strip is much wider than the rest"
-        : m.top10ExLpPct >= 30 ? "Strips are slightly uneven"
+        : (m.top10ExLpPct ?? 0) >= 30 ? "Strips are slightly uneven"
         : "Strips are even",
-      because: `Top 10 wallets hold ${pct(m.top10ExLpPct)}, not counting the liquidity pool`,
+      because: m.top10ExLpPct == null ? "Not enough data on the top 10 wallets, so the strips are drawn even" : `Top 10 wallets hold ${pct(m.top10ExLpPct)}, not counting the liquidity pool`,
       rule: "Under 30%: even. 30–60%: uneven. Over 60%: one strip grows with the biggest wallet.",
     },
     {

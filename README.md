@@ -40,7 +40,7 @@ Built for the Long Tail hackathon (CoinGecko API × Superteam), **Consumer apps*
 Missing data is **"not enough data"**, never ✓.
 
 - **High risk** if any of: mint authority active ("the creator can print more"), freeze authority set, Token-2022 permanent delegate, top 10 wallets (excluding LP) ≥ 60%, biggest non-LP wallet worth more than the pool, developer > 5%, sells ≥ 80% of the last hour's USD volume (with ≥ 5 trades and ≥ $1,000 traded).
-- **Caution** if any other check fails (pool < 1 h old) or two or more warnings (pool < 24 h, turnover ≥ 10× liquidity, holders falling over 7 days, sells ≥ 65%, transfer fee).
+- **Caution** if any other check fails (pool < 1 h old) or two or more warnings (pool < 24 h, turnover ≥ 10× liquidity, holders falling over 7 days, sells ≥ 65%, transfer fee), or the top-10 share isn't known.
 - Otherwise **Lower risk**. Every card says *we can't see wallets controlled by the same person*.
 - **Safe trade size** (estimate): R = liquidity ÷ 2, size = 0.02 × R ÷ 0.98, 2 significant figures, with 1–2% slippage advice.
 - Check with real data (AVA, 7 Dec): top-10 ex-LP 70.6%, top-5 value $4.72M vs pool $742,029 → High risk, ratio ≈ 6.4×, safe size ≈ $7,600 (`npm run test:risk`).
@@ -97,6 +97,7 @@ cp .env.example .env.local     # fill it in; never commit .env.local
 | Variable | What | Needed for |
 |---|---|---|
 | `CG_API_KEY` | CoinGecko API key (server only) | everything |
+| `CG_PLAN`, `CG_DEMO_API_KEY` | Set `CG_PLAN=demo` and a free Demo key to run without a paid plan. Holder checks then say "not enough data", and watched tokens are checked in turn, one an hour | the free plan only |
 | `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Supabase project (service role is server only) | everything |
 | `SOLANA_CLUSTER`, `SOLANA_RPC_URL` | `devnet`, `https://api.devnet.solana.com` | sealing |
 | `SPONSOR_SECRET_KEY` | base58 secret key of a **dedicated** devnet wallet that pays mint fees | sealing |

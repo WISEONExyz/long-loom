@@ -35,5 +35,5 @@ for (const m of samples) {
   writeFileSync(`samples/${m.symbol}.svg`, card);
   const png = new Resvg(card, { fitTo: { mode: "width", value: 600 } }).render().asPng();
   writeFileSync(`samples/${m.symbol}.png`, png);
-  console.log(`${m.symbol.padEnd(5)} strips=${spec.strips} blocks=${spec.blocksPerStrip} mood=${spec.mood} edge=${spec.edge} dominant=${spec.dominantStrip} hand=${spec.hiddenHand} top10exLP=${m.top10ExLpPct.toFixed(1)} → ${reading.twi}`);
+  console.log(`${m.symbol.padEnd(5)} strips=${spec.strips} blocks=${spec.blocksPerStrip} mood=${spec.mood} edge=${spec.edge} dominant=${spec.dominantStrip} hand=${spec.hiddenHand} top10exLP=${m.top10ExLpPct?.toFixed(1)} → ${reading.twi}`);
 }

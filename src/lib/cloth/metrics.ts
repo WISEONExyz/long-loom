@@ -32,6 +32,8 @@ export function toMetrics(
 
   const lpPct = list.filter((h) => h.label === "LP").reduce((s, h) => s + (num(h.percentage) ?? 0), 0);
   const nonLp = list.filter((h) => h.label !== "LP").map((h) => num(h.percentage) ?? 0);
+  // Without the list we can't tell pools from people, so CoinGecko's own top-10 figure (which may include the pool) isn't used
+  const known = list.length > 0;
   const top10All = num(ia.holders?.distribution_percentage?.top_10) ?? list.reduce((s, h) => s + (num(h.percentage) ?? 0), 0);
 
   const pts = raw.chart.data?.attributes?.token_holders_list ?? [];
@@ -52,8 +54,8 @@ export function toMetrics(
     volume24hUsd: num(ta.volume_usd?.h24) ?? 0,
     liquidityUsd: num(ta.total_reserve_in_usd) ?? 0,
     holders: ia.holders?.count ?? 0,
-    top10ExLpPct: Math.max(0, top10All - lpPct),
-    lpPct,
+    top10ExLpPct: known ? Math.max(0, top10All - lpPct) : null,
+    lpPct: known ? lpPct : null,
     devPct: num(ia.developer_holding_percentage),
     holderTrend7dPct,
     topHolderShares: nonLp.sort((a, b) => b - a),

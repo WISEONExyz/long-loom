@@ -115,9 +115,9 @@ export function assess(input: RiskInput): Risk {
   if (a.transferFeePct != null && a.transferFeePct > 0) add("transfer_fee", "warn", `${pct(a.transferFeePct)} fee on every transfer`, "rpc");
 
   // Concentration
-  const top10Known = holders.length > 0 || m.top10ExLpPct > 0;
-  add("top10", !top10Known ? "unknown" : m.top10ExLpPct >= 60 ? "fail" : "pass",
-    top10Known ? `Top 10 wallets hold ${pct(m.top10ExLpPct)}, not counting the pool` : "Top 10 wallets: not enough data");
+  const top10 = m.top10ExLpPct != null && (holders.length > 0 || m.top10ExLpPct > 0) ? m.top10ExLpPct : null;
+  add("top10", top10 == null ? "unknown" : top10 >= 60 ? "fail" : "pass",
+    top10 != null ? `Top 10 wallets hold ${pct(top10)}, not counting the pool` : "Top 10 wallets: not enough data");
 
   const biggest = holders.find((h) => h.label !== "LP" && h.valueUsd != null);
   const poolUsd = m.liquidityUsd;
@@ -176,6 +176,7 @@ export function verdictOf(flags: Flag[]): Risk["verdict"] {
   if (high) return { level: "High risk", headline: high.text };
   if (fails.length > 0) return { level: "Caution", headline: fails[0].text };
   if (warns.length >= 2) return { level: "Caution", headline: warns[0].text };
+  if (flags.some((f) => f.id === "top10" && f.status === "unknown")) return { level: "Caution", headline: "No red flags found, but we can't see who holds it" };
   return { level: "Lower risk", headline: "No red flags in the data we can see" };
 }
 

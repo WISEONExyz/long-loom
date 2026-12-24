@@ -78,7 +78,7 @@ async function Reading({ params }: { params: PageProps<"/oracle/[token]">["param
   const { metrics: m, spec, reading: r, date, stale, fetchedAt, risk } = check;
   const { verdict, dumpRisk, trading, pulse } = risk;
   const flags = [...risk.flags].sort((a, b) => ORDER[a.status] - ORDER[b.status]);
-  const topDecimals = m.top10ExLpPct >= 10 ? 1 : 2;
+  const top10 = m.top10ExLpPct;
 
   return (
     <>
@@ -96,12 +96,21 @@ async function Reading({ params }: { params: PageProps<"/oracle/[token]">["param
             <LevelPill level={verdict.level} />
           </div>
           <h1 className="disp h2" style={{ marginTop: 14 }}>{verdict.headline}.</h1>
-          <p className="big" style={{ marginTop: 18, color: "#FFE46D" }}>
-            <CountUp value={m.top10ExLpPct} decimals={topDecimals} />%
-          </p>
-          <p className="muted" style={{ marginTop: 6, fontSize: 17 }}>
-            of {m.symbol} is held by the top 10 wallets, not counting the liquidity pool.
-          </p>
+          {top10 != null ? (
+            <>
+              <p className="big" style={{ marginTop: 18, color: "#FFE46D" }}>
+                <CountUp value={top10} decimals={top10 >= 10 ? 1 : 2} />%
+              </p>
+              <p className="muted" style={{ marginTop: 6, fontSize: 17 }}>
+                of {m.symbol} is held by the top 10 wallets, not counting the liquidity pool.
+              </p>
+            </>
+          ) : (
+            <p className="muted" style={{ marginTop: 18, fontSize: 17 }}>
+              Who holds {m.symbol}: not enough data.
+              {check.top10WithPoolPct != null && <><br />Top 10 wallets, may include the pool: <strong>{pct(check.top10WithPoolPct)}</strong>. We don&apos;t count this in the verdict.</>}
+            </p>
+          )}
           <p style={{ marginTop: 16, fontSize: 15 }}>
             <em lang="ak" style={{ fontFamily: "var(--font-bricolage)", fontWeight: 600 }}>{r.twi}</em>{" "}
             <span className="muted">— “{r.english}”</span>

@@ -44,7 +44,7 @@ const bare = assess({ ...ava, holders: [], trades: null, pool: null,
   authorities: { mint: null, freeze: null, source: "coingecko", permanentDelegate: null, transferFeePct: null } });
 for (const f of bare.flags) assert.equal(f.status, "unknown", f.id);
 assert.equal(bare.safeSizeUsd, null);
-assert.equal(bare.verdict.level, "Lower risk");
+assert.deepEqual(bare.verdict, { level: "Caution", headline: "No red flags found, but we can't see who holds it" });
 console.log("✓ missing data → every flag unknown");
 
 // Verdict rules

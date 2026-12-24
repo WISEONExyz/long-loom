@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { findAddress } from "@/lib/address";
 import type { RiskLevel } from "@/lib/risk";
-import { RULES, type RuleId, type Rules } from "@/lib/watchRules";
+import { HOLDER_RULES, RULES, type RuleId, type Rules } from "@/lib/watchRules";
 import { LevelPill } from "./risk-ui";
 
 type Item = { token: string; symbol: string | null; rules: Rules; level: string | null; headline: string | null };
@@ -27,7 +27,7 @@ async function api(method: string, path: string, body?: unknown): Promise<List> 
   return j as List;
 }
 
-export function WatchView() {
+export function WatchView({ limited }: { limited: boolean }) {
   const router = useRouter();
   const params = useSearchParams();
   const [list, setList] = useState<List | null>(null);
@@ -101,7 +101,7 @@ export function WatchView() {
             </div>
             <fieldset style={{ margin: "12px 0 0", padding: "6px 0 0", border: 0, borderTop: "1px solid rgba(94,48,35,.14)" }}>
               <legend className="sr-only">Alert me when, for {it.symbol ?? it.token}</legend>
-              {(Object.keys(RULES) as RuleId[]).map((r) => (
+              {(Object.keys(RULES) as RuleId[]).filter((r) => !limited || !HOLDER_RULES.includes(r)).map((r) => (
                 <label key={r} className="sw">
                   <span>{RULES[r]}</span>
                   <input type="checkbox" checked={it.rules[r]} onChange={(e) => toggleRule(it, r, e.target.checked)} />
@@ -121,7 +121,7 @@ export function WatchView() {
             <p className="muted" style={{ fontSize: 14, marginTop: 4 }}>71% of the last hour&apos;s volume was selling. Verdict: High risk. Tap to see the reading.</p>
             <p style={{ fontSize: 12, marginTop: 8, color: "#EBD9BE" }}>Data by Coingecko API</p>
           </div>
-          <p className="muted" style={{ fontSize: 14, marginTop: 12 }}>Checked every 15 minutes. At most one alert per rule every 6 hours.</p>
+          <p className="muted" style={{ fontSize: 14, marginTop: 12 }}>{limited ? "Watched tokens are checked in turn, one an hour." : "Checked every 15 minutes."} At most one alert per rule every 6 hours.</p>
         </div>
       </aside>
     </section>

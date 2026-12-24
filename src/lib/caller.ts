@@ -1,4 +1,5 @@
 import "server-only";
+import { byPlan } from "./cgPlan";
 import { cg } from "./coingecko";
 import { CALLER } from "./sealMessage";
 import { cluster } from "./solana";
@@ -48,7 +49,7 @@ export async function thenVsNow(rows: Row[]): Promise<Call[]> {
   const tokens = [...new Set(rows.map((r) => r.token))];
   for (let i = 0; i < tokens.length; i += 30) { // CoinGecko batch limit
     const batch = tokens.slice(i, i + 30);
-    const m = await cg<Multi>(`/onchain/networks/solana/tokens/multi/${batch.join(",")}`, 300).catch(() => null);
+    const m = await cg<Multi>(`/onchain/networks/solana/tokens/multi/${batch.join(",")}`, byPlan(300, 3600)).catch(() => null);
     if (!m) continue;
     batch.forEach((t) => answered.add(t));
     for (const t of m.data ?? []) now.set(t.attributes.address, {

@@ -54,7 +54,8 @@ export function buildSpec(m: TokenMetrics, dateKey: string): ClothSpec {
 
   // Concentration → symmetry. Balanced under 30%, slightly uneven 30–60%,
   // one oversized strip above 60% (whales make the cloth lopsided).
-  const conc = m.top10ExLpPct;
+  // Unknown is drawn even, as engine 1 always has for an empty value; the words say it isn't known.
+  const conc = m.top10ExLpPct ?? 0;
   let stripWidths = Array.from({ length: strips }, () => 1);
   let dominantStrip: number | null = null;
   if (conc >= 30 && conc < 60) {
