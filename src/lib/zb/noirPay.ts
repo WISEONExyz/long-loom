@@ -45,3 +45,8 @@ export async function payDeposit(o: { from: string; to: string; code: string; be
   o.beforeAsking?.(memo);
   return zcash.sendTransaction({ to: o.to, amount: DEPOSIT_TAZ, memo, fundingSource: "shielded" });
 }
+
+/** Asks every installed Noir to forget this site. */
+export async function disconnectNoir(): Promise<void> {
+  await zcashClient(await installedNoir()).disconnect();
+}

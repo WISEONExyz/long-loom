@@ -31,7 +31,7 @@ function Row({ c, real }: { c: Copycat; real?: boolean }) {
         <div className="row" style={{ gap: 12, flexWrap: "nowrap", minWidth: 0 }}>
           {c.image
             ? /* eslint-disable-next-line @next/next/no-img-element -- remote token logo */ <img src={c.image} alt="" width={44} height={44} style={{ borderRadius: "50%", flex: "none" }} />
-            : <span aria-hidden="true" className="ic" style={{ width: 44, height: 44, background: "#F4D6A0", flex: "none" }}>?</span>}
+            : <span aria-hidden="true" className="ic" style={{ width: 44, height: 44, background: "var(--sand)", flex: "none" }}>?</span>}
           <div style={{ minWidth: 0 }}>
             <h2 className="h3">{c.symbol} <span className="muted" style={{ fontWeight: 500, fontSize: 15 }}>{c.name}</span></h2>
             <p className="mono hint" title={c.address}>{short(c.address)}</p>
@@ -41,15 +41,15 @@ function Row({ c, real }: { c: Copycat; real?: boolean }) {
       </div>
       <ul className="flags" style={{ marginTop: 12 }}>
         <li>
-          <span className="ic" aria-hidden="true" style={{ background: c.listed ? "#1D7A3E" : "#D9C7A8", color: c.listed ? "#fff" : "#2B1A12" }}>{c.listed ? "✓" : "?"}</span>
+          <span className="ic" aria-hidden="true" style={{ background: c.listed ? "#1D7A3E" : "var(--unknown)", color: c.listed ? "#fff" : "var(--ink)" }}>{c.listed ? "✓" : "?"}</span>
           <span>{c.listed ? "Listed on CoinGecko" : "Not listed on CoinGecko"}</span>
         </li>
         <li>
-          <span className="ic" aria-hidden="true" style={{ background: young ? "#FFB924" : "#F4D6A0" }}>{young ? "!" : "◷"}</span>
+          <span className="ic" aria-hidden="true" style={{ background: young ? "var(--gold-2)" : "var(--sand)" }}>{young ? "!" : "◷"}</span>
           <span>Oldest pool {age(c.ageHours)}</span>
         </li>
         <li>
-          <span className="ic" aria-hidden="true" style={{ background: few ? "#FFB924" : "#F4D6A0" }}>{few ? "!" : "◎"}</span>
+          <span className="ic" aria-hidden="true" style={{ background: few ? "var(--gold-2)" : "var(--sand)" }}>{few ? "!" : "◎"}</span>
           <span>{c.holders == null ? "Holders not known" : `${c.holders.toLocaleString("en")} holder${c.holders === 1 ? "" : "s"}`} · pools hold {usd(c.poolUsd)}</span>
         </li>
       </ul>

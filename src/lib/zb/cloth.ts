@@ -8,10 +8,12 @@ export type Weave = { tokens: string[]; links: [string, string][]; dark: Set<str
 type Colours = [string, string, string];
 
 const ADDRESS = /^0x[0-9a-f]{40}$/;
-const BRIGHT = ["#E3A916", "#1D7A3E", "#1E4A93", "#F27F01"]; // Kente gold, green, blue, orange
-// A dark thread keeps its pattern, but only just
-const DARK: Colours = ["#1B100B", "#2B1A12", "#3D281E"], CREAM = "#F2E9D6";
-const GROUND = "#FFF5E1", INK = "#2B1A12", MUTED = "#5E3023", KNOT = "#B3261E";
+/** A dark thread keeps its pattern, but only just. */
+export type Palette = { bright: readonly [string, string, string, string]; dark: Colours; pale: string; ground: string; ink: string; muted: string; knot: string };
+// Kente gold, green, blue, orange
+export const KENTE: Palette = { bright: ["#E3A916", "#1D7A3E", "#1E4A93", "#F27F01"], dark: ["#1B100B", "#2B1A12", "#3D281E"], pale: "#F2E9D6", ground: "#FFF5E1", ink: "#2B1A12", muted: "#5E3023", knot: "#B3261E" };
+// The BNB Chain × Zcash edition: golds and one slate on white
+export const GOLD: Palette = { bright: ["#4B5462", "#F0B90B", "#A87400", "#F8D12F"], dark: ["#0B0C0F", "#1A1C22", "#292C35"], pale: "#FFF3CC", ground: "#FFFFFF", ink: "#14151A", muted: "#474D57", knot: "#B3261E" };
 
 export const CLOTH_W = 1200;
 const PAD = 60, TOP = 150, CLOTH_H = 620, BLOCKS = 10, LISTED = 12, LINE = 30;
@@ -51,9 +53,9 @@ const PATTERNS: ((x: number, y: number, w: number, h: number, c: Colours) => str
 ];
 
 /** One token's strip. Colours and patterns come from its address, so it looks the same as the cloth grows. */
-function strip(token: string, x: number, w: number, dark: boolean): string {
+function strip(token: string, x: number, w: number, dark: boolean, p: Palette): string {
   const digit = (i: number) => parseInt(token[41 - i], 16), first = digit(0) % 4, second = (first + 1 + (digit(1) % 3)) % 4;
-  const c: Colours = dark ? DARK : [BRIGHT[first], CREAM, BRIGHT[second]], h = CLOTH_H / BLOCKS;
+  const c: Colours = dark ? p.dark : [p.bright[first], p.pale, p.bright[second]], h = CLOTH_H / BLOCKS;
   const swap = (digit(2) >> 1) % 2 === 0, one = digit(3) % 4, two = (one + 1 + (digit(4) % 3)) % 4;
   let s = box(x, TOP, w, CLOTH_H, c[0]);
   for (let i = 0; i < BLOCKS; i++) {
@@ -68,7 +70,7 @@ function strip(token: string, x: number, w: number, dark: boolean): string {
   return s;
 }
 
-export function renderCloth(data: ClothData): string {
+export function renderCloth(data: ClothData, p: Palette = KENTE): string {
   const { tokens, links, dark } = weaveOf(data);
   const W = CLOTH_W, inner = W - PAD * 2, n = tokens.length;
   const step = inner / Math.max(n, 1), width = Math.min(step * 0.94, 210);
@@ -78,18 +80,18 @@ export function renderCloth(data: ClothData): string {
   const foot = listTop + listed.length * LINE + (n > LISTED ? LINE : 0) + 24;
   const H = foot + (2 + credits.length) * 26 + 24;
 
-  let s = `<rect width="${W}" height="${f(H)}" fill="${GROUND}"/>`;
-  tokens.forEach((t) => { s += strip(t, at.get(t)! - width / 2, width, dark.has(t)); });
+  let s = `<rect width="${W}" height="${f(H)}" fill="${p.ground}"/>`;
+  tokens.forEach((t) => { s += strip(t, at.get(t)! - width / 2, width, dark.has(t), p); });
 
   // One red weft per link, knotted on both threads, so a link shows without relying on colour alone
   const room = CLOTH_H / (links.length + 1), size = Math.min(20, width / 2, room / 2);
   links.forEach(([a, b], i) => {
     const y = TOP + room * (i + 1), [x1, x2] = [at.get(a)!, at.get(b)!];
-    s += `<rect x="${f(x1)}" y="${f(y - size / 5)}" width="${f(x2 - x1)}" height="${f(size / 2.5)}" fill="${KNOT}"/>`;
-    for (const x of [x1, x2]) s += `<polygon points="${f(x)},${f(y - size)} ${f(x + size)},${f(y)} ${f(x)},${f(y + size)} ${f(x - size)},${f(y)}" fill="${KNOT}" stroke="${GROUND}" stroke-width="${f(size / 6)}"/>`;
+    s += `<rect x="${f(x1)}" y="${f(y - size / 5)}" width="${f(x2 - x1)}" height="${f(size / 2.5)}" fill="${p.knot}"/>`;
+    for (const x of [x1, x2]) s += `<polygon points="${f(x)},${f(y - size)} ${f(x + size)},${f(y)} ${f(x)},${f(y + size)} ${f(x - size)},${f(y)}" fill="${p.knot}" stroke="${p.ground}" stroke-width="${f(size / 6)}"/>`;
   });
 
-  const text = (x: number, y: number, size: number, body: string, extra = "") => `<text x="${f(x)}" y="${f(y)}" font-size="${size}" fill="${INK}" ${extra}>${esc(body)}</text>`;
+  const text = (x: number, y: number, size: number, body: string, extra = "") => `<text x="${f(x)}" y="${f(y)}" font-size="${size}" fill="${p.ink}" ${extra}>${esc(body)}</text>`;
   s += text(PAD, 66, 40, "Dead Threads", `font-family="'DejaVu Serif', Georgia, serif" font-weight="bold"`);
   s += text(PAD, 100, 20, `${count(n, "token")}, ${count(links.length, "proven link")}. A dark thread has a proven link.`);
   if (n <= 40) tokens.forEach((t, i) => { s += text(at.get(t)!, TOP + CLOTH_H + 58, n <= 20 ? 20 : 13, String(i + 1), `text-anchor="middle"`); });
@@ -101,7 +103,7 @@ export function renderCloth(data: ClothData): string {
   });
   if (n > LISTED) s += text(PAD, listTop + LISTED * LINE, 18, `and ${n - LISTED} more`);
   [...credits, "No proven link is not the same as safe.", "Token data from BNB Chain. New links are recorded on BSC testnet."].forEach((line, i) => {
-    s += `<text x="${PAD}" y="${f(foot + i * 26)}" font-size="16" fill="${MUTED}">${esc(line)}</text>`;
+    s += `<text x="${PAD}" y="${f(foot + i * 26)}" font-size="16" fill="${p.muted}">${esc(line)}</text>`;
   });
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${f(H)}" width="${W}" height="${f(H)}" font-family="'DejaVu Sans', Arial, sans-serif">${s}</svg>`;
 }

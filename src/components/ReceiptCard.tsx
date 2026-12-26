@@ -12,7 +12,7 @@ const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
 /** One sealed receipt in a list. Safe in server and client components. */
 export function ReceiptCard({ r }: { r: ReceiptCardData }) {
   return (
-    <Link className="card" href={`/cloth/${r.asset}`} style={{ display: "flex", gap: 16, alignItems: "center", textDecoration: "none", color: "#2B1A12", padding: 16 }}>
+    <Link className="card" href={`/cloth/${r.asset}`} style={{ display: "flex", gap: 16, alignItems: "center", textDecoration: "none", color: "var(--ink)", padding: 16 }}>
       {/* eslint-disable-next-line @next/next/no-img-element -- generated PNG thumbnail */}
       <img className="thumb" src={`/api/cloth/${r.asset}`} alt="" width={72} height={72} loading="lazy" />
       <div style={{ minWidth: 0, flex: 1 }}>

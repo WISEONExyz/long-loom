@@ -3,7 +3,8 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { findBnbAddress } from "@/lib/zb/address";
 import { BATCH_TIMES } from "@/lib/zb/batch";
-import { AccountChanged, connectNoir, errorText, installedNoir, lostAccess, payDeposit } from "@/lib/zb/noirPay";
+import { useNoir } from "@/components/NoirProvider";
+import { AccountChanged, errorText, lostAccess, payDeposit } from "@/lib/zb/noirPay";
 import type { Reason, TipView } from "@/lib/zb/tips";
 import { findHashes, MAX_HASHES } from "@/lib/zb/verifyTip";
 import { HoldButton } from "./HoldButton";
@@ -89,7 +90,7 @@ const REFUND: Record<Reason, string> = {
 };
 
 function Pay({ tip }: { tip: Saved }) {
-  const [from, setFrom] = useState<string | null>(null);
+  const { address: from, connect: connectWallet, forget } = useNoir(); // shared with the top bar
   const [busy, setBusy] = useState<"connect" | "pay" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [view, setView] = useState<TipView | null>(null);
@@ -121,11 +122,11 @@ function Pay({ tip }: { tip: Saved }) {
   async function run(kind: "connect" | "pay", job: () => Promise<void>) {
     setBusy(kind); setError(null);
     try { await job(); } catch (e) {
-      if (lostAccess(e) || e instanceof AccountChanged) setFrom(null);
+      if (lostAccess(e) || e instanceof AccountChanged) forget();
       setError(lostAccess(e) ? "Noir is no longer connected to this page. Connect it again." : errorText(e));
     } finally { setBusy(null); }
   }
-  const connect = () => run("connect", async () => setFrom((await connectNoir(await installedNoir())).shielded));
+  const connect = () => run("connect", connectWallet);
   const pay = () => run("pay", async () => {
     let opened = false;
     try {
@@ -163,7 +164,7 @@ function Pay({ tip }: { tip: Saved }) {
       </dl>
 
       {state === "waiting" && !tip.txid && (
-        <div className="stack" style={{ borderTop: "1px solid rgba(94,48,35,.14)", paddingTop: 14 }}>
+        <div className="stack" style={{ borderTop: "1px solid rgb(var(--line) / .14)", paddingTop: 14 }}>
           <h3 className="h3" style={{ fontSize: 17 }}>2. Pay the {tip.amount} TAZ deposit</h3>
           <p className="hint">You need the Noir wallet, version 2.3.0 or newer, in Chrome on a computer, set to testnet. TAZ is test money with no value.</p>
           {asked && <p className="err">You already opened a payment for this tip. Check Activity in Noir first, so you don&apos;t pay twice.</p>}

@@ -203,7 +203,7 @@ function SealSheet({ token, symbol, onClose, onReopen, onSealed }: { token: stri
               <span id="post-hint" className="hint">Only x.com, twitter.com and t.me post links. Shown as added by you.</span>
             </div>
           </div>
-          <p style={{ marginTop: 16, padding: "12px 14px", borderRadius: 14, background: "#F6E9CF", fontSize: 14 }}>
+          <p style={{ marginTop: 16, padding: "12px 14px", borderRadius: 14, background: "var(--inset)", fontSize: 14 }}>
             {publicKey ? <>Your wallet <strong>{shortAddr(publicKey.toBase58())}</strong> signs</> : "Your wallet signs"} a plain-text message
             starting “Long Loom seal”, not a payment. Long Loom never asks for transactions or approvals, and pays the fee. <strong>Solana devnet.</strong>
           </p>

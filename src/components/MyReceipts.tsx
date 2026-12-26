@@ -62,7 +62,7 @@ export function MyReceipts() {
         {mine && tab === "callers" && (
           mine.callers.length === 0
             ? <p className="muted">When you seal a reading with a caller&apos;s handle, they show up here.</p>
-            : <ul className="flags">{mine.callers.map((c) => <li key={c.caller}><span className="ic" aria-hidden="true" style={{ background: "#F4D6A0" }}>@</span><span><Link href={`/caller/${c.caller}`}><strong>@{c.caller}</strong></Link> · {c.count} sealed</span></li>)}</ul>
+            : <ul className="flags">{mine.callers.map((c) => <li key={c.caller}><span className="ic" aria-hidden="true" style={{ background: "var(--sand)" }}>@</span><span><Link href={`/caller/${c.caller}`}><strong>@{c.caller}</strong></Link> · {c.count} sealed</span></li>)}</ul>
         )}
       </div>
     </section>

@@ -32,7 +32,7 @@ export function HoldButton({ label, busy, disabled, onConfirm }: { label: string
           onPointerDown={(e) => { if (e.button === 0) start(); }} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop} onBlur={stop}
           onContextMenu={(e) => e.preventDefault()}
           onKeyDown={(e) => { if (isKey(e)) { e.preventDefault(); if (!e.repeat) start(); } }} onKeyUp={(e) => { if (isKey(e)) { e.preventDefault(); stop(); } }}>
-          <span aria-hidden="true" style={{ position: "absolute", inset: 0, background: "#B5674D", transformOrigin: "left", transform: `scaleX(${holding ? 1 : 0})`, transition: `transform ${holding ? HOLD_MS : 150}ms linear` }} />
+          <span aria-hidden="true" style={{ position: "absolute", inset: 0, background: "var(--hold)", transformOrigin: "left", transform: `scaleX(${holding ? 1 : 0})`, transition: `transform ${holding ? HOLD_MS : 150}ms linear` }} />
           <span style={{ position: "relative" }}>{busy ?? (holding ? "Keep holding…" : `Hold to ${label[0].toLowerCase()}${label.slice(1)}`)}</span>
         </button>
       )}

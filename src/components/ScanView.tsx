@@ -1,5 +1,6 @@
 "use client";
 
+import { SOLANA_HOME } from "@/lib/edition";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -96,7 +97,7 @@ export function ScanView() {
     return (
       <div className="card stack">
         <p>Scanning works on phones. On this device, paste the address instead.</p>
-        <div><Link className="btn ink" href="/">Paste an address</Link></div>
+        <div><Link className="btn ink" href={SOLANA_HOME}>Paste an address</Link></div>
       </div>
     );
 
@@ -119,7 +120,7 @@ export function ScanView() {
           Pick a photo
           <input type="file" accept="image/*" className="sr-only" onChange={(e) => fromPhoto(e.target.files?.[0])} />
         </label>
-        <Link className="btn line" style={{ flex: 1 }} href="/">Paste instead</Link>
+        <Link className="btn line" style={{ flex: 1 }} href={SOLANA_HOME}>Paste instead</Link>
       </div>
     </div>
   );

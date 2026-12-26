@@ -9,7 +9,7 @@ import { IconPen } from "./icons";
 import { shortAddr } from "./WalletButton";
 
 type W = { count: number; recent: { wallet: string; at: string }[] };
-const DOTS = ["#1E4A93", "#1D7A3E", "#B3261E", "#E3A916", "#2B1A12"];
+const DOTS = ["#1E4A93", "#1D7A3E", "#B3261E", "#E3A916", "var(--ink)"];
 const hhmm = (iso: string) => new Date(iso).toISOString().slice(11, 16);
 
 /** Count + recent witnesses, and "Sign as witness" (a free message signature, one per wallet). */

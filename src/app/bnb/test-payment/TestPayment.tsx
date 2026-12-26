@@ -187,7 +187,7 @@ export function TestPayment() {
         </div>
         {payments.length === 0 && <p className="muted">Nothing sent yet. The test needs three payments.</p>}
         {payments.map((p) => (
-          <div key={p.code} className="stack" style={{ gap: 4, borderTop: "1px solid rgba(94,48,35,.14)", paddingTop: 12 }}>
+          <div key={p.code} className="stack" style={{ gap: 4, borderTop: "1px solid rgb(var(--line) / .14)", paddingTop: 12 }}>
             <p><strong>{p.txid ? "✓ Sent" : p.error ? "✕ Not confirmed" : "? No answer from the wallet"}</strong> · {p.amount} TAZ · code <span className="mono">{p.code}</span></p>
             {p.txid && <a className="mono break" href={`https://testnet.cipherscan.app/tx/${encodeURIComponent(p.txid)}`} target="_blank" rel="noreferrer">{p.txid}</a>}
             {p.error && <p className="hint break">{p.error}</p>}

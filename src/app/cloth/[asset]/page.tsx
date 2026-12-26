@@ -1,3 +1,4 @@
+import { SOLANA_HOME } from "@/lib/edition";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -54,7 +55,7 @@ async function Receipt({ params }: { params: PageProps<"/cloth/[asset]">["params
       <div className="card" style={{ maxWidth: 640 }}>
         <h1 className="h3">No sealed reading here</h1>
         <p className="muted" style={{ marginTop: 8 }}>We couldn&apos;t find a Long Loom receipt at this address on Solana devnet.</p>
-        <Link href="/" className="btn line small" style={{ marginTop: 16 }}>Check a token</Link>
+        <Link href={SOLANA_HOME} className="btn line small" style={{ marginTop: 16 }}>Check a token</Link>
       </div>
     );
   }
@@ -121,7 +122,7 @@ async function Receipt({ params }: { params: PageProps<"/cloth/[asset]">["params
           {/* eslint-disable-next-line @next/next/no-img-element -- generated PNG */}
           <img src={`/api/cloth/${asset}`} alt={`${m.symbol}'s sealed Kente cloth from ${recipe.date}`} width={600} height={1000}
             style={{ width: "100%", height: "auto", maxHeight: 560, objectFit: "contain", borderRadius: 16, background: "#151312" }} />
-          <div className="stamp disp" style={{ position: "absolute", top: 34, right: 30, fontSize: 22, color: "#B3261E", background: "rgba(255,251,242,.92)", border: "3px solid #B3261E", borderRadius: 10, padding: "4px 12px" }}>
+          <div className="stamp disp" style={{ position: "absolute", top: 34, right: 30, fontSize: 22, color: "#B3261E", background: "rgb(var(--card-rgb) / .92)", border: "3px solid #B3261E", borderRadius: 10, padding: "4px 12px" }}>
             SEALED · {new Date(`${recipe.date}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).toUpperCase()}
           </div>
           <div className="row" style={{ marginTop: 12, gap: 10 }}>
@@ -137,7 +138,7 @@ async function Receipt({ params }: { params: PageProps<"/cloth/[asset]">["params
               <thead><tr><th scope="col" style={{ width: "40%" }}><span className="sr-only">Measure</span></th><th scope="col">Sealed {recipe.date}</th><th scope="col">Now</th></tr></thead>
               <tbody>
                 {rows.map(([k, a, b]) => (
-                  <tr key={k}><th scope="row" style={{ fontWeight: 600, color: "#2B1A12" }}>{k}</th><td>{a}</td><td>{b}</td></tr>
+                  <tr key={k}><th scope="row" style={{ fontWeight: 600, color: "var(--ink)" }}>{k}</th><td>{a}</td><td>{b}</td></tr>
                 ))}
               </tbody>
             </table>
@@ -165,7 +166,7 @@ async function Receipt({ params }: { params: PageProps<"/cloth/[asset]">["params
             )}
             {sig.signed && (sig.caller || sig.callerLink) && (
               <li>
-                <span className="ic" aria-hidden="true" style={{ background: "#F4D6A0" }}>@</span>
+                <span className="ic" aria-hidden="true" style={{ background: "var(--sand)" }}>@</span>
                 <span>
                   {sig.caller ? <>Called by <Link href={`/caller/${sig.caller}`}><strong>@{sig.caller}</strong></Link> · <Link href={`/caller/${sig.caller}`}>their record</Link></> : "Source"}
                   {sig.callerLink && <> · <a href={sig.callerLink} target="_blank" rel="noopener noreferrer nofollow ugc">source post</a></>}
@@ -173,11 +174,11 @@ async function Receipt({ params }: { params: PageProps<"/cloth/[asset]">["params
               </li>
             )}
             <li>
-              <span className="ic" aria-hidden="true" style={{ background: "#F4D6A0" }}>⚡</span>
+              <span className="ic" aria-hidden="true" style={{ background: "var(--sand)" }}>⚡</span>
               <span>CoinGecko data fetched {recipe.fetchedAt ? `${recipe.fetchedAt.slice(11, 16)} UTC` : "(not recorded)"}{recipe.sourceHash && <> · source hash <span className="mono">{recipe.sourceHash.slice(0, 12)}…</span></>}</span>
             </li>
             <li>
-              <span className="ic" aria-hidden="true" style={{ background: "#F4D6A0" }}>◎</span>
+              <span className="ic" aria-hidden="true" style={{ background: "var(--sand)" }}>◎</span>
               <span>Solana devnet · asset <span className="mono">{short(asset)}</span> · <a href={explorerUrl(asset)} target="_blank" rel="noopener noreferrer">View on explorer</a></span>
             </li>
           </ul>
@@ -197,7 +198,7 @@ async function Receipt({ params }: { params: PageProps<"/cloth/[asset]">["params
               signature (<span className="mono">sealerSig</span>) against the <span className="mono">sealer</span> address, or run{" "}
               <span className="mono break">npm run verify:seal {asset}</span> from the repo.
             </p>
-            <pre className="mono" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", background: "#F6E9CF", padding: 12, borderRadius: 12, marginTop: 10 }}>{sig.message}</pre>
+            <pre className="mono" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", background: "var(--inset)", padding: 12, borderRadius: 12, marginTop: 10 }}>{sig.message}</pre>
           </article>
         )}
 

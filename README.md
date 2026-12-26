@@ -205,6 +205,12 @@ Failed transactions, transfers under 0.01 BNB and known exchange wallets don't c
 
 This makes a tipster **harder to link** to a tip. It doesn't hide an internet address from us, our host or the wallet's server. When a batch holds only a few tips, timing can still give a hint.
 
+### The BNB Chain × Zcash front end
+
+One codebase, two front ends. Set `NEXT_PUBLIC_EDITION=zec` and redeploy to get the hackathon version: Dead Threads is the home page, the look is BNB gold and black, the Solana check moves to `/solana`, and **Connect wallet** opens one window with Zcash wallets (Noir) and Solana wallets. Leave it unset and Long Loom on Solana is as it was. It's read at build time, so changing it needs a new build. It also turns on the pages behind `NEXT_PUBLIC_ZB_ENABLED`.
+
+If you run both as separate Vercel projects on one database, set `CRON_SECRET` and `ZB_WATCHER_SECRET` on only one of them, so the hourly job in `vercel.json` runs once. The other answers it with 401.
+
 ### Set it up
 
 These come on top of the settings above. None of them is needed to run Long Loom.

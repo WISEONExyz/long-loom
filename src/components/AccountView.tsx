@@ -4,7 +4,11 @@ import { useWallet } from "@solana/wallet-adapter-react";
 import { useWalletModal } from "@solana/wallet-adapter-react-ui";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { ZEC_EDITION } from "@/lib/edition";
 import { InstallCard } from "./Pwa";
+import { NoirAccount } from "./WalletsDialog";
+
+const OK = <span className="ic" aria-hidden="true" style={{ background: "#1D7A3E", color: "#fff" }}>✓</span>;
 
 export function AccountView() {
   const { publicKey, wallet, disconnect } = useWallet();
@@ -24,8 +28,9 @@ export function AccountView() {
 
   return (
     <div className="grid">
+      {ZEC_EDITION && <NoirAccount />}
       <section className="card c7 stack" aria-labelledby="wallet-title">
-        <h2 id="wallet-title" className="h3">Wallet</h2>
+        <h2 id="wallet-title" className="h3">{ZEC_EDITION ? "Solana wallet" : "Wallet"}</h2>
         {addr ? (
           <>
             <p className="row" style={{ gap: 10 }}>
@@ -56,9 +61,10 @@ export function AccountView() {
       <section className="card c5 stack" aria-labelledby="safe-title">
         <h2 id="safe-title" className="h3">What Long Loom asks your wallet</h2>
         <ul className="flags">
-          <li><span className="ic" aria-hidden="true" style={{ background: "#1D7A3E", color: "#fff" }}>✓</span><span>To sign plain-text messages that start <strong>“Long Loom seal”</strong> or <strong>“Long Loom witness”</strong>.</span></li>
-          <li><span className="ic" aria-hidden="true" style={{ background: "#B3261E", color: "#fff" }}>✕</span><span>Never a transaction, a payment or a token approval. If a site calling itself Long Loom asks for one, it isn&apos;t us.</span></li>
-          <li><span className="ic" aria-hidden="true" style={{ background: "#F4D6A0" }}>◎</span><span>Seals are minted on <strong>Solana devnet</strong>. Long Loom pays the fee.</span></li>
+          <li><span className="ic" aria-hidden="true" style={{ background: "#1D7A3E", color: "#fff" }}>✓</span><span>To sign plain-text messages that start <strong>“Long Loom seal”</strong> or <strong>“Long Loom witness”</strong>{ZEC_EDITION && ", in your Solana wallet"}.</span></li>
+          {ZEC_EDITION && <li>{OK}<span>To pay a <strong>0.01 TAZ</strong> test deposit in Noir, only when you send a tip.</span></li>}
+          <li><span className="ic" aria-hidden="true" style={{ background: "#B3261E", color: "#fff" }}>✕</span><span>{ZEC_EDITION ? "Never anything else: no other payment, no transaction and no token approval." : "Never a transaction, a payment or a token approval."} If a site calling itself Long Loom asks for one, it isn&apos;t us.</span></li>
+          <li><span className="ic" aria-hidden="true" style={{ background: "var(--sand)" }}>◎</span><span>Seals are minted on <strong>Solana devnet</strong>. Long Loom pays the fee.</span></li>
         </ul>
       </section>
 

@@ -1,7 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { BnbForm } from "@/app/bnb/BnbForm";
+import { ZEC_EDITION } from "@/lib/edition";
 import { CheckForm } from "./CheckForm";
+
+const Form = ZEC_EDITION ? BnbForm : CheckForm;
 
 const EVENT = "longloom:palette";
 /** Open the ⌘K paste palette from anywhere (the top bar button uses this). */
@@ -26,7 +30,7 @@ export function PastePalette() {
     <dialog ref={ref} className="palette" aria-label="Check a token"
       onClick={(e) => { if (e.target === ref.current) ref.current.close(); }}>
       <div className="card" style={{ padding: 20 }}>
-        {n > 0 && <CheckForm key={n} autoFocus onDone={() => ref.current?.close()} />}
+        {n > 0 && <Form key={n} autoFocus onDone={() => ref.current?.close()} />}
       </div>
     </dialog>
   );

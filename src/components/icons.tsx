@@ -14,3 +14,4 @@ export const IconReceipt = ({ size = 22 }: S) => svg(size, <><path d="M5 3h14v18
 export const IconMe = ({ size = 22 }: S) => svg(size, <><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 4-6 8-6s8 2 8 6" /></>);
 export const IconPen = ({ size = 18 }: S) => svg(size, <><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></>);
 export const IconShare = ({ size = 18 }: S) => svg(size, <><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7" /><path d="M12 3v12M7 8l5-5 5 5" /></>);
+export const IconShield = ({ size = 22 }: S) => svg(size, <path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z" />);

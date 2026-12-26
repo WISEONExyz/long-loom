@@ -1,3 +1,4 @@
+import { SOLANA_HOME } from "@/lib/edition";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -98,7 +99,7 @@ async function Reading({ params }: { params: PageProps<"/oracle/[token]">["param
           <h1 className="disp h2" style={{ marginTop: 14 }}>{verdict.headline}.</h1>
           {top10 != null ? (
             <>
-              <p className="big" style={{ marginTop: 18, color: "#FFE46D" }}>
+              <p className="big" style={{ marginTop: 18, color: "var(--gold-1)" }}>
                 <CountUp value={top10} decimals={top10 >= 10 ? 1 : 2} />%
               </p>
               <p className="muted" style={{ marginTop: 6, fontSize: 17 }}>
@@ -191,7 +192,7 @@ async function Reading({ params }: { params: PageProps<"/oracle/[token]">["param
           ) : (
             <p className="muted" style={{ marginTop: 14 }}>Not enough data on the pool.</p>
           )}
-          <div style={{ marginTop: 16, paddingTop: 14, borderTop: "1px solid rgba(94,48,35,.14)" }}>
+          <div style={{ marginTop: 16, paddingTop: 14, borderTop: "1px solid rgb(var(--line) / .14)" }}>
             <h3 className="h3" style={{ fontSize: 17 }}>Still alive?</h3>
             <p style={{ marginTop: 6, fontSize: 15 }}>
               <strong>{pulse.holders.toLocaleString("en-US")}</strong> holders · <strong>{usd(pulse.volume24hUsd)}</strong> traded in 24h ·{" "}
@@ -255,12 +256,12 @@ function Problem({ problem }: { problem: ReadingProblem }) {
     <div className="card" style={{ maxWidth: 640 }}>
       <h1 className="h3">{p.title}</h1>
       <p className="muted" style={{ marginTop: 8 }}>{p.body}</p>
-      <Link href="/" className="btn line small" style={{ marginTop: 16 }}>Check another token</Link>
+      <Link href={SOLANA_HOME} className="btn line small" style={{ marginTop: 16 }}>Check another token</Link>
     </div>
   );
 }
 
-const WEAVE = ["#E3A916", "#B3261E", "#1D7A3E", "#2B1A12", "#E3A916", "#B3261E", "#1D7A3E"];
+const WEAVE = ["#E3A916", "#B3261E", "#1D7A3E", "var(--ink)", "#E3A916", "#B3261E", "#1D7A3E"];
 
 function Weaving() {
   return (
@@ -280,9 +281,9 @@ async function CopycatLine({ symbol, token }: { symbol: string; token: string })
   if (!c || c.others === 0) return null;
   return (
     <p style={{ marginTop: 16, fontSize: 15 }}>
-      <span className="ic" aria-hidden="true" style={{ background: "#FFB924", color: "#2B1A12", display: "inline-grid", marginRight: 8 }}>!</span>
+      <span className="ic" aria-hidden="true" style={{ background: "var(--gold-2)", color: "var(--ink)", display: "inline-grid", marginRight: 8 }}>!</span>
       {c.others} other token{c.others > 1 ? "s are" : " is"} also called {symbol}{c.realIsListed ? "; this one is listed on CoinGecko" : ""}.{" "}
-      <Link href={`/copycats?name=${encodeURIComponent(symbol)}`} style={{ color: "#FFE46D" }}>Is this the real one?</Link>
+      <Link href={`/copycats?name=${encodeURIComponent(symbol)}`} style={{ color: "var(--gold-1)" }}>Is this the real one?</Link>
     </p>
   );
 }

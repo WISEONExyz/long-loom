@@ -89,7 +89,7 @@ export function WatchView({ limited }: { limited: boolean }) {
         {list?.watches.map((it) => (
           <article key={it.token} className="card in">
             <div className="row between" style={{ flexWrap: "nowrap" }}>
-              <Link href={`/oracle/${it.token}`} className="row" style={{ gap: 12, flexWrap: "nowrap", textDecoration: "none", color: "#2B1A12" }}>
+              <Link href={`/oracle/${it.token}`} className="row" style={{ gap: 12, flexWrap: "nowrap", textDecoration: "none", color: "var(--ink)" }}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- generated PNG thumbnail */}
                 <img className="thumb" src={`/api/preview/${it.token}`} alt="" style={{ width: 52, height: 52 }} />
                 <span>
@@ -99,7 +99,7 @@ export function WatchView({ limited }: { limited: boolean }) {
               </Link>
               <button type="button" className="btn line small" aria-label={`Stop watching ${it.symbol ?? it.token}`} onClick={() => remove(it)}>Remove</button>
             </div>
-            <fieldset style={{ margin: "12px 0 0", padding: "6px 0 0", border: 0, borderTop: "1px solid rgba(94,48,35,.14)" }}>
+            <fieldset style={{ margin: "12px 0 0", padding: "6px 0 0", border: 0, borderTop: "1px solid rgb(var(--line) / .14)" }}>
               <legend className="sr-only">Alert me when, for {it.symbol ?? it.token}</legend>
               {(Object.keys(RULES) as RuleId[]).filter((r) => !limited || !HOLDER_RULES.includes(r)).map((r) => (
                 <label key={r} className="sw">
@@ -116,10 +116,10 @@ export function WatchView({ limited }: { limited: boolean }) {
         <Channels list={list} onChange={refresh} />
         <div className="card dark in">
           <p className="lbl">Example alert</p>
-          <div style={{ marginTop: 12, padding: 14, borderRadius: 14, background: "#3A2419" }}>
+          <div style={{ marginTop: 12, padding: 14, borderRadius: 14, background: "var(--dark-2)" }}>
             <p style={{ fontWeight: 700 }}>AVA · sells jumped to 71%</p>
             <p className="muted" style={{ fontSize: 14, marginTop: 4 }}>71% of the last hour&apos;s volume was selling. Verdict: High risk. Tap to see the reading.</p>
-            <p style={{ fontSize: 12, marginTop: 8, color: "#EBD9BE" }}>Data by Coingecko API</p>
+            <p style={{ fontSize: 12, marginTop: 8, color: "var(--on-dark-muted)" }}>Data by Coingecko API</p>
           </div>
           <p className="muted" style={{ fontSize: 14, marginTop: 12 }}>{limited ? "Watched tokens are checked in turn, one an hour." : "Checked every 15 minutes."} At most one alert per rule every 6 hours.</p>
         </div>
@@ -211,7 +211,7 @@ function Channels({ list, onChange }: { list: List | null; onChange: () => void 
           onChange={(e) => togglePush(e.target.checked)} />
       </label>
       <p className="hint phone" style={{ margin: "4px 0 8px" }}>On iPhone, add Long Loom to your home screen first.</p>
-      <div className="sw" style={{ borderTop: "1px solid rgba(94,48,35,.14)", paddingTop: 10, marginTop: 6 }}>
+      <div className="sw" style={{ borderTop: "1px solid rgb(var(--line) / .14)", paddingTop: 10, marginTop: 6 }}>
         <span><strong>Telegram</strong><br /><span className="hint">{list?.telegram ? "Connected" : "Not connected"}</span></span>
         {!list?.telegram && <button type="button" className="btn line small" onClick={connectTelegram}>Connect</button>}
       </div>
