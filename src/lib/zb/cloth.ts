@@ -12,8 +12,8 @@ const ADDRESS = /^0x[0-9a-f]{40}$/;
 export type Palette = { bright: readonly [string, string, string, string]; dark: Colours; pale: string; ground: string; ink: string; muted: string; knot: string };
 // Kente gold, green, blue, orange
 export const KENTE: Palette = { bright: ["#E3A916", "#1D7A3E", "#1E4A93", "#F27F01"], dark: ["#1B100B", "#2B1A12", "#3D281E"], pale: "#F2E9D6", ground: "#FFF5E1", ink: "#2B1A12", muted: "#5E3023", knot: "#B3261E" };
-// The BNB Chain × Zcash edition: Iris Violet and Lavender Mist, with a green knot where a link is proven
-export const IRIS: Palette = { bright: ["#4B2F80", "#7848C0", "#A9A6C4", "#9A74D6"], dark: ["#130B20", "#201633", "#34264F"], pale: "#E6E3F1", ground: "#F6F2FF", ink: "#201633", muted: "#4B4260", knot: "#1F9D6B" };
+// The BNB Chain × Zcash edition: Iris Violet and Lavender Mist. A proven link stays red: green means a check passed
+export const IRIS: Palette = { bright: ["#4B2F80", "#7848C0", "#A9A6C4", "#9A74D6"], dark: ["#130B20", "#201633", "#34264F"], pale: "#E6E3F1", ground: "#F6F2FF", ink: "#201633", muted: "#4B4260", knot: "#B3261E" };
 
 export const CLOTH_W = 1200;
 const PAD = 60, TOP = 150, CLOTH_H = 620, BLOCKS = 10, LISTED = 12, LINE = 30;

@@ -149,7 +149,7 @@ cp .env.example .env.local     # fill it in; never commit .env.local
 
 ## Dead Threads (BNB Chain)
 
-**See a rug coming. Prove it privately. Get paid in shielded ZEC.**
+**Follow the money. Prove it privately. Get paid in shielded ZEC.**
 
 People who launch and drain tokens often do it again under a new name. The proof is public, but whoever points it out may not want to be found. Dead Threads lets anyone prove that two BNB Chain tokens are linked, with a small deposit paid in shielded Zcash.
 
@@ -207,7 +207,7 @@ This makes a tipster **harder to link** to a tip. It doesn't hide an internet ad
 
 ### The BNB Chain × Zcash front end
 
-One codebase, two front ends. Set `NEXT_PUBLIC_EDITION=zec` and redeploy to get the hackathon version: Dead Threads is the home page, the look is Iris Violet and Lavender Mist with green for anything shielded or proven, set in Instrument Sans, the Solana check moves to `/solana`, and **Connect wallet** opens one window with Zcash wallets (Noir) and Solana wallets. Leave it unset and Long Loom on Solana is as it was. It's read at build time, so changing it needs a new build. It also turns on the pages behind `NEXT_PUBLIC_ZB_ENABLED`.
+One codebase, two front ends. Set `NEXT_PUBLIC_EDITION=zec` and redeploy to get the hackathon version: Dead Threads is the home page, the look is Iris Violet and Lavender Mist with green for anything shielded or connected, set in Instrument Sans, the Solana check moves to `/solana`, and **Connect wallet** opens one window with Zcash wallets (Noir) and Solana wallets. Leave it unset and Long Loom on Solana is as it was. It's read at build time, so changing it needs a new build. It also turns on the pages behind `NEXT_PUBLIC_ZB_ENABLED`.
 
 If you run both as separate Vercel projects on one database, set `CRON_SECRET` and `ZB_WATCHER_SECRET` on only one of them, so the hourly job in `vercel.json` runs once. The other answers it with 401.
 

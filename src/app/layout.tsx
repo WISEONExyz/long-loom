@@ -14,7 +14,7 @@ const instrument = Instrument_Sans({ subsets: ["latin"], variable: "--font-instr
 const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["500"], variable: "--font-jetbrains" });
 
 const SHARE_IMAGE = ZEC_EDITION
-  ? { url: "/og/dead-threads.png", width: 1200, height: 630, alt: "Dead Threads: see a rug coming, prove it privately, get paid in shielded ZEC" }
+  ? { url: "/og/dead-threads.png", width: 1200, height: 630, alt: "Dead Threads: follow the money, prove it privately, get paid in shielded ZEC" }
   : { url: "/og/long-loom.png", width: 1200, height: 630, alt: "Long Loom: check a Solana token before the group chat does" };
 
 export const metadata: Metadata = {

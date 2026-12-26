@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { Resvg } from "@resvg/resvg-js";
-import { renderCloth, weaveOf, type ClothData } from "../../src/lib/zb/cloth";
+import { IRIS, KENTE, renderCloth, weaveOf, type ClothData } from "../../src/lib/zb/cloth";
 import { KNOWN_TOKENS, PUBLISHED_PAIRS } from "../../src/lib/zb/proven";
 
 // Set when the look is approved. A change here means every published cloth changes too.
@@ -26,6 +26,10 @@ test("a link turns both threads dark, and only those", () => {
   assert.deepEqual([...weaveOf(before).dark].sort(), published.flat().sort());
   assert.deepEqual([...weaveOf(after).dark].filter((t) => !weaveOf(before).dark.has(t)).sort(), [takeA, takeB].sort());
   assert.notEqual(renderCloth(before), renderCloth(after));
+});
+test("a proven link is red in both looks, never green", () => {
+  assert.equal(IRIS.knot, KENTE.knot);
+  assert.ok(renderCloth(after, IRIS).includes(`fill="${KENTE.knot}"`));
 });
 test("a linked token that wasn't listed gets its own thread", () => assert.equal(weaveOf({ tokens: [takeA], links: [[takeA, takeB]] }).tokens.length, 2));
 test("only addresses get in", () => {

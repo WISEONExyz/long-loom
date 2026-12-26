@@ -8,7 +8,7 @@
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
 
-/* Colours. The defaults are Long Loom's; html[data-edition="zec"] swaps in the BNB Chain × Zcash set: Iris Violet and Lavender Mist, with green only for shielded, proven or connected. */
+/* Colours. The defaults are Long Loom's; html[data-edition="zec"] swaps in the BNB Chain × Zcash set: Iris Violet and Lavender Mist, with green only for shielded or connected. */
 :root {
   --ink: #2B1A12; --muted: #5E3023; --label: #8E4A33; --placeholder: #8A6A55; --tab: #6B4A36; --step: #B35A00;
   --ground: #FFF5E1; --card: #FFFBF2; --sand: #F4D6A0; --inset: #F6E9CF; --thumb: #E9D6B4; --notice: #FFF0C2; --unknown: #D9C7A8;

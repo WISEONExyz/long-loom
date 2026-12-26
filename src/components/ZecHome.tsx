@@ -16,7 +16,7 @@ export function ZecHome() {
       <section className="zhero in">
         <div className="zhero-in">
           <div className="zhero-text">
-            <h1 className="disp h1">See a rug coming.<br />Prove it privately.</h1>
+            <h1 className="disp h1">Follow the money.<br />Prove it privately.</h1>
             <p style={{ marginTop: 16, fontSize: 18, maxWidth: 540 }}>
               Dead Threads follows the money behind BNB Chain tokens. Spot two that are linked, send the proof, and get paid in shielded ZEC.
             </p>
