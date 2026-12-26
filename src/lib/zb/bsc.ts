@@ -111,13 +111,16 @@ export async function fetchUsdtIn(pair: string): Promise<bigint> {
   return BigInt(left);
 }
 
-/** Of the free nodes, only this one still answers questions about old blocks. */
-const ARCHIVE = "https://bsc-mainnet.public.blastapi.io";
+/**
+ * The free nodes that still answer questions about old blocks. Each one gave the right answer on both sides of all
+ * five known launches (26 Dec 2026). They go quiet at times, so there's more than one.
+ */
+const ARCHIVES = ["https://bsc-mainnet.public.blastapi.io", "https://bsc.api.pocket.network", "https://56.rpc.thirdweb.com"];
 
 async function hasCode(address: string, block: number): Promise<boolean> {
   for (let attempt = 0; ; attempt++) {
     try {
-      const res = await fetch(ARCHIVE, {
+      const res = await fetch(ARCHIVES[attempt % ARCHIVES.length], {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_getCode", params: [address, `0x${block.toString(16)}`] }),
@@ -126,7 +129,10 @@ async function hasCode(address: string, block: number): Promise<boolean> {
       const body = (await res.json()) as { result?: string };
       if (typeof body.result !== "string") throw new Error("No answer about an old block");
       return body.result.length > 2;
-    } catch (e) { if (attempt === 1) throw e; }
+    } catch (e) {
+      if (attempt === ARCHIVES.length * 2 - 1) throw e; // each one gets two tries
+      if (attempt >= ARCHIVES.length - 1) await new Promise((r) => setTimeout(r, 400));
+    }
   }
 }
 

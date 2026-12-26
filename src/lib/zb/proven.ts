@@ -26,6 +26,12 @@ export const SNAPSHOT_AT = chain.takenAt;
 export const MST_PAIR = mst.pool!.pair;
 const TXS: BnbTx[] = chain.txs.map((t) => ({ ...t, wei: BigInt(t.wei) }));
 
+/** The launch we already hold for a known token, so checking it doesn't need a search through old blocks. */
+export function savedLaunch(token: string): { hash: string; from: string } | null {
+  const t = TXS.find((x) => x.ok && x.created === token.toLowerCase());
+  return t ? { hash: t.hash, from: t.from } : null;
+}
+
 /** "79.030117" to its 18-decimal integer */
 const units = (v: string) => { const [a, b = ""] = v.split("."); return BigInt(a + b.padEnd(18, "0").slice(0, 18)); };
 

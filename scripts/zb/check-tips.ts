@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import chain from "../../src/lib/zb/fixtures/chain.json";
 import trails from "../../src/lib/zb/fixtures/trails.json";
-import { savedPools } from "../../src/lib/zb/proven";
+import { KNOWN_TOKENS, savedLaunch, savedPools } from "../../src/lib/zb/proven";
 import { buildMemo } from "../../src/lib/zb/tipMemo";
 import { pairKey, settle, toDeposit, viewOf, type Deposit, type Tip, type TipStore } from "../../src/lib/zb/tips";
 import type { BnbTx } from "../../src/lib/zb/trail";
@@ -102,6 +102,10 @@ async function main() {
   await test("unknown code is kept for a refund; other memos are ignored", async () => {
     assert.equal((await settle(fresh(), dep("C".repeat(16))))!.reason, "unknown_code");
     for (const memo of ["", "hello", `DT1|${A}|u1abc`]) assert.equal(toDeposit({ txid: "x", memo, amountZat: 1, block: 1, blockTimeS: 1 }), null);
+  });
+  await test("every known token's launch is saved; others are looked up", () => {
+    for (const t of KNOWN_TOKENS) assert.ok(savedLaunch(t.token.toUpperCase().replace("0X", "0x")), t.name);
+    assert.equal(savedLaunch("0x" + "1".repeat(40)), null);
   });
   await test("what the tipster sees", () => {
     const t = { code: A, reason: null, txid: null, expiresAt: END } as const;
