@@ -3,7 +3,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { db } from "../supabase";
 import { fetchPool, fetchTx, findLaunch } from "./bsc";
 import { canSeeDeposits, readDeposits, TREASURY, zcashTip } from "./deposits";
-import { PUBLISHED_PAIRS } from "./proven";
+import { PUBLISHED_PAIRS, savedLaunch } from "./proven";
 import { claimCode, DEPOSIT_TAZ } from "./tipMemo";
 import { CLAIM_MINUTES, pairKey, settle, viewOf, type Tip, type TipStore, type TipView } from "./tips";
 import { verifyTip } from "./verifyTip";
@@ -69,7 +69,7 @@ export async function createClaim(input: { tokenA: unknown; tokenB: unknown; has
   // Never ask for a deposit we couldn't see arrive
   if (!canSeeDeposits()) throw new TipError("Tips aren't set up on this server yet.", 503);
   await limit(ip);
-  const v = await verifyTip(input, { fetchTx, fetchPool, findLaunch });
+  const v = await verifyTip(input, { fetchTx, fetchPool, findLaunch: async (t) => savedLaunch(t) ?? findLaunch(t) });
   if (!v.ok) throw new TipError(v.problem, 422);
 
   const pair_key = pairKey(v.tokenA, v.tokenB);
