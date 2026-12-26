@@ -45,11 +45,11 @@ function Row({ c, real }: { c: Copycat; real?: boolean }) {
           <span>{c.listed ? "Listed on CoinGecko" : "Not listed on CoinGecko"}</span>
         </li>
         <li>
-          <span className="ic" aria-hidden="true" style={{ background: young ? "var(--gold-2)" : "var(--sand)" }}>{young ? "!" : "◷"}</span>
+          <span className="ic" aria-hidden="true" style={{ background: young ? "var(--caution)" : "var(--sand)" }}>{young ? "!" : "◷"}</span>
           <span>Oldest pool {age(c.ageHours)}</span>
         </li>
         <li>
-          <span className="ic" aria-hidden="true" style={{ background: few ? "var(--gold-2)" : "var(--sand)" }}>{few ? "!" : "◎"}</span>
+          <span className="ic" aria-hidden="true" style={{ background: few ? "var(--caution)" : "var(--sand)" }}>{few ? "!" : "◎"}</span>
           <span>{c.holders == null ? "Holders not known" : `${c.holders.toLocaleString("en")} holder${c.holders === 1 ? "" : "s"}`} · pools hold {usd(c.poolUsd)}</span>
         </li>
       </ul>

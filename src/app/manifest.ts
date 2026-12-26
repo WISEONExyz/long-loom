@@ -14,8 +14,8 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: "/",
     display: "standalone",
     orientation: "portrait",
-    background_color: ZEC_EDITION ? "#F3F4F6" : "#FFF5E1",
-    theme_color: ZEC_EDITION ? "#14151A" : "#2B1A12",
+    background_color: ZEC_EDITION ? "#D1D1DF" : "#FFF5E1",
+    theme_color: ZEC_EDITION ? "#201633" : "#2B1A12",
     categories: ["finance", "utilities"],
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },

@@ -9,7 +9,7 @@ import { shortAddr } from "./WalletButton";
 
 const NOIR_DOWNLOAD = "https://github.com/NoirWallet/noir-wallet/releases";
 const shortZec = (a: string) => `${a.slice(0, 8)}…${a.slice(-4)}`;
-const Dot = () => <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: "50%", background: "#3FBF6B", flex: "none" }} />;
+const Dot = () => <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: "50%", background: "var(--shield)", flex: "none" }} />;
 
 /** Takes the place of the Solana-only wallet picker, so every "Connect wallet" button opens this window. */
 export function WalletsProvider({ children }: { children: React.ReactNode }) {

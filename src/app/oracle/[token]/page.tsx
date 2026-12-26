@@ -281,7 +281,7 @@ async function CopycatLine({ symbol, token }: { symbol: string; token: string })
   if (!c || c.others === 0) return null;
   return (
     <p style={{ marginTop: 16, fontSize: 15 }}>
-      <span className="ic" aria-hidden="true" style={{ background: "var(--gold-2)", color: "var(--ink)", display: "inline-grid", marginRight: 8 }}>!</span>
+      <span className="ic" aria-hidden="true" style={{ background: "var(--caution)", color: "var(--ink)", display: "inline-grid", marginRight: 8 }}>!</span>
       {c.others} other token{c.others > 1 ? "s are" : " is"} also called {symbol}{c.realIsListed ? "; this one is listed on CoinGecko" : ""}.{" "}
       <Link href={`/copycats?name=${encodeURIComponent(symbol)}`} style={{ color: "var(--gold-1)" }}>Is this the real one?</Link>
     </p>

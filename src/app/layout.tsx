@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Inter, JetBrains_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Instrument_Sans, Inter, JetBrains_Mono } from "next/font/google";
 import { BottomTabs, TopBar } from "@/components/Nav";
 import { PastePalette } from "@/components/PastePalette";
 import { ServiceWorker } from "@/components/Pwa";
@@ -9,6 +9,8 @@ import "./globals.css";
 
 const bricolage = Bricolage_Grotesque({ subsets: ["latin"], weight: ["600", "800"], variable: "--font-bricolage" });
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+// Only the BNB Chain × Zcash edition uses this one, so the Solana site doesn't preload it
+const instrument = Instrument_Sans({ subsets: ["latin"], variable: "--font-instrument", preload: false });
 const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["500"], variable: "--font-jetbrains" });
 
 const SHARE_IMAGE = ZEC_EDITION
@@ -28,11 +30,11 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false },
 };
 
-export const viewport: Viewport = { themeColor: ZEC_EDITION ? "#14151A" : "#FFF5E1" };
+export const viewport: Viewport = { themeColor: ZEC_EDITION ? "#D1D1DF" : "#FFF5E1" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" data-edition={ZEC_EDITION ? "zec" : undefined} className={`${bricolage.variable} ${inter.variable} ${mono.variable}`}>
+    <html lang="en" data-edition={ZEC_EDITION ? "zec" : undefined} className={ZEC_EDITION ? `${instrument.variable} ${mono.variable}` : `${bricolage.variable} ${inter.variable} ${mono.variable}`}>
       <body>
         <WalletProvider>
         <div className="ll">

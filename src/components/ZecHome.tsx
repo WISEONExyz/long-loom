@@ -15,7 +15,7 @@ export function ZecHome() {
     <div className="stack" style={{ gap: 28 }}>
       <section className="zhero in">
         <div className="zhero-in">
-          <div>
+          <div className="zhero-text">
             <h1 className="disp h1">See a rug coming.<br />Prove it privately.</h1>
             <p style={{ marginTop: 16, fontSize: 18, maxWidth: 540 }}>
               Dead Threads follows the money behind BNB Chain tokens. Spot two that are linked, send the proof, and get paid in shielded ZEC.
@@ -24,7 +24,7 @@ export function ZecHome() {
           </div>
           <div className="card"><BnbForm /></div>
         </div>
-        <div className="zends"><span>Public on BNB Chain</span><span>Shielded on Zcash</span></div>
+        <div className="zends"><span>Public on BNB Chain</span><span className="shield">Shielded on Zcash</span></div>
         <div className="desk"><Weave cols={30} /></div>
         <div className="phone"><Weave cols={14} /></div>
       </section>
@@ -53,21 +53,21 @@ export function ZecHome() {
 
 const ROWS = 3, S = 36;
 
-/** A band of cloth: open diamonds on the left (anyone can look in) that close up into solid ones on the right. */
+/** A band of cloth: open diamonds on the left (anyone can look in) that close up on the right, with a green core once they are shielded. */
 function Weave({ cols: COLS }: { cols: number }) {
   const cells = Array.from({ length: COLS * ROWS }, (_, i) => ({ c: i % COLS, r: Math.floor(i / COLS) }));
   const diamond = (x: number, y: number, k: number) => `M${x} ${y - k}L${x + k} ${y}L${x} ${y + k}L${x - k} ${y}Z`;
   return (
     <svg className="zweave" viewBox={`0 0 ${COLS * S} ${ROWS * S}`} preserveAspectRatio="none" aria-hidden="true">
-      <rect width={COLS * S} height={ROWS * S} fill="#14151A" />
+      <rect width={COLS * S} height={ROWS * S} fill="#130B20" />
       {cells.map(({ c, r }) => {
         const x = (c + 0.5) * S, y = (r + 0.5) * S, closed = c / (COLS - 1);
         const hole = Math.round((1 - closed) * 11 * 10) / 10;
         return (
           <g key={`${c}-${r}`}>
-            <path d={diamond(x, y, S / 2)} fill={c % 2 === r % 2 ? "#F0B90B" : "#F8D12F"} opacity={Math.round((1 - closed * 0.86) * 100) / 100} />
-            <path d={diamond(x, y, 13)} fill="#14151A" />
-            {hole > 0.6 && <path d={diamond(x, y, hole)} fill="#FFFFFF" />}
+            <path d={diamond(x, y, S / 2)} fill={c % 2 === r % 2 ? "#D1D1DF" : "#9A74D6"} opacity={Math.round((1 - closed * 0.7) * 100) / 100} />
+            <path d={diamond(x, y, 13)} fill="#130B20" />
+            {hole > 2 ? <path d={diamond(x, y, hole)} fill="#F6F2FF" /> : <path d={diamond(x, y, 4)} fill="#3DDC97" />}
           </g>
         );
       })}

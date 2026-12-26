@@ -8,20 +8,21 @@
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
 
-/* Colours. The defaults are Long Loom's; html[data-edition="zec"] swaps in the BNB Chain × Zcash set. */
+/* Colours. The defaults are Long Loom's; html[data-edition="zec"] swaps in the BNB Chain × Zcash set: Iris Violet and Lavender Mist, with green only for shielded, proven or connected. */
 :root {
   --ink: #2B1A12; --muted: #5E3023; --label: #8E4A33; --placeholder: #8A6A55; --tab: #6B4A36; --step: #B35A00;
   --ground: #FFF5E1; --card: #FFFBF2; --sand: #F4D6A0; --inset: #F6E9CF; --thumb: #E9D6B4; --notice: #FFF0C2; --unknown: #D9C7A8;
   --dark-2: #3A2419; --on-dark-muted: #EBD9BE; --on-dark-label: #FFD27A; --hold: #B5674D;
-  --gold-1: #FFE46D; --gold-2: #FFB924; --gold-3: #F27F01;
+  --gold-1: #FFE46D; --gold-2: #FFB924; --gold-3: #F27F01; --caution: #FFB924; --shield: #3FBF6B;
   --line: 94 48 35; --shade: 43 26 18; --ground-rgb: 255 245 225; --card-rgb: 255 251 242;
 }
 html[data-edition="zec"] {
-  --ink: #14151A; --muted: #474D57; --label: #6B5200; --placeholder: #6A707B; --tab: #474D57; --step: #7A5C00;
-  --ground: #F3F4F6; --card: #FFFFFF; --sand: #FBE7A6; --inset: #ECEEF1; --thumb: #E3E6EA; --notice: #FFF3CC; --unknown: #D5D9DF;
-  --dark-2: #262932; --on-dark-muted: #C3C8D1; --on-dark-label: #F0B90B; --hold: #8A6500;
-  --gold-1: #F8D12F; --gold-2: #F0B90B; --gold-3: #F0B90B;
-  --line: 20 21 26; --shade: 20 21 26; --ground-rgb: 243 244 246; --card-rgb: 255 255 255;
+  --font-bricolage: var(--font-instrument); --font-inter: var(--font-instrument);
+  --ink: #201633; --muted: #4B4260; --label: #5C33A3; --placeholder: #665D7C; --tab: #4B4260; --step: #7848C0;
+  --ground: #D1D1DF; --card: #F6F2FF; --sand: #D1D1DF; --inset: #E6E3F1; --thumb: #C4C2D6; --notice: #E6DBFA; --unknown: #BDBAD0;
+  --dark-2: #34264F; --on-dark-muted: #D1D1DF; --on-dark-label: #D1D1DF; --hold: #7848C0;
+  --gold-1: #D1D1DF; --gold-2: #7848C0; --gold-3: #7848C0; --caution: #FFB924; --shield: #1F9D6B;
+  --line: 32 22 51; --shade: 19 11 32; --ground-rgb: 209 209 223; --card-rgb: 246 242 255;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -93,7 +94,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .err { color: #B3261E; font-size: 14px; font-weight: 600; }
 
 .pill { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 12px; border-radius: 999px; font: 700 13px var(--font-inter), sans-serif; white-space: nowrap; }
-.hi { background: #B3261E; color: #fff; } .ca { background: var(--gold-2); color: var(--ink); } .lo { background: #1D7A3E; color: #fff; } .un { background: var(--unknown); color: var(--ink); }
+.hi { background: #B3261E; color: #fff; } .ca { background: var(--caution); color: var(--ink); } .lo { background: #1D7A3E; color: #fff; } .un { background: var(--unknown); color: var(--ink); }
 
 .flags { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 15px; }
 .flags li { display: flex; gap: 10px; align-items: flex-start; }
@@ -195,24 +196,27 @@ label.btn:has(input:focus-visible) { outline: 3px solid #1E4A93; outline-offset:
 
 /* ---- BNB Chain × Zcash edition ---- */
 [data-edition="zec"] body { background-image: none; }
+[data-edition="zec"] .disp, [data-edition="zec"] .big { font-weight: 600; letter-spacing: -.035em; }
+[data-edition="zec"] .h3, [data-edition="zec"] .num { font-weight: 600; letter-spacing: -.015em; }
+[data-edition="zec"] .btn, [data-edition="zec"] .pill { font-weight: 600; }
 [data-edition="zec"] .lbl { text-transform: none; letter-spacing: 0; font-size: 14px; }
-[data-edition="zec"] .card { border-radius: 18px; box-shadow: none; }
-[data-edition="zec"] .gold { background: var(--gold-2); box-shadow: none; }
-[data-edition="zec"] .gold:hover { background: var(--gold-1); }
-[data-edition="zec"] .dark a.gold { color: var(--ink); }
+[data-edition="zec"] .card { border-radius: 16px; box-shadow: none; }
+[data-edition="zec"] .card:not(.dark) { border-color: transparent; }
+[data-edition="zec"] .gold, [data-edition="zec"] .dark a.gold { background: var(--gold-2); color: #fff; box-shadow: none; }
+[data-edition="zec"] .gold:hover { background: #6638AD; }
 [data-edition="zec"] .blobs { display: none; }
-[data-edition="zec"] .btn { border-radius: 10px; }
-[data-edition="zec"] .input { border-radius: 10px; }
-[data-edition="zec"] .dnav, [data-edition="zec"] .mbar { background: var(--ink); border-bottom-color: var(--ink); backdrop-filter: none; -webkit-backdrop-filter: none; }
-[data-edition="zec"] .dnav .navl { color: #fff; }
-[data-edition="zec"] .dnav .navl[aria-current] { background: transparent; color: var(--gold-2); box-shadow: inset 0 -3px 0 var(--gold-2); border-radius: 0; }
-[data-edition="zec"] .dnav :focus-visible, [data-edition="zec"] .mbar :focus-visible { outline-color: #fff; }
+[data-edition="zec"] .btn, [data-edition="zec"] .input { border-radius: 10px; }
+[data-edition="zec"] .navl[aria-current] { font-weight: 600; background: var(--ink); color: var(--card); }
 [data-edition="zec"] .tab[aria-current] svg { stroke: var(--step); }
+[data-edition="zec"] :is(button, a, input, textarea, summary, [tabindex]):focus-visible { outline-color: #7848C0; }
+[data-edition="zec"] :is(.dark, .zhero-text) :focus-visible { outline-color: #F6F2FF; }
 
-.zhero { position: relative; overflow: hidden; border-radius: 24px; background: var(--gold-2); color: var(--ink); }
-.zhero-in { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px; align-items: center; padding: 48px 40px 36px; }
-.zhero .btn.gold { background: var(--ink); color: #fff; }
-.zhero .btn.gold:hover { background: var(--dark-2); color: #fff; }
+.zhero { position: relative; overflow: hidden; border-radius: 20px; background: var(--ink); color: var(--card); }
+.zhero-in { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px; align-items: center; padding: 56px 40px 44px; }
+.zhero .card { color: var(--ink); }
+.zhero .h1 { font-size: clamp(38px, 5vw, 66px); }
+.zends .shield { display: inline-flex; align-items: center; gap: 8px; }
+.zends .shield::before { content: ""; width: 9px; height: 9px; background: #3DDC97; transform: rotate(45deg); }
 .zweave { display: block; width: 100%; height: 108px; }
 .zends { display: flex; justify-content: space-between; gap: 16px; padding: 0 40px 10px; font-size: 14px; font-weight: 600; }
 .zsteps { list-style: none; margin: 0; padding: 0; }
@@ -220,7 +224,7 @@ label.btn:has(input:focus-visible) { outline: 3px solid #1E4A93; outline-offset:
 .wsheet .card { max-height: 84vh; overflow-y: auto; }
 .wrow { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 10px 14px; border: 1px solid rgb(var(--line) / .16); border-radius: 12px; }
 .wrow img, .wmark { width: 36px; height: 36px; border-radius: 9px; flex: none; }
-.wmark { display: grid; place-items: center; background: var(--ink); color: var(--gold-2); font-weight: 800; font-size: 17px; }
+.wmark { display: grid; place-items: center; background: var(--ink); color: var(--card); font-weight: 600; font-size: 17px; }
 .wname { flex: 1; min-width: 0; }
 
 @media (max-width: 767px) {

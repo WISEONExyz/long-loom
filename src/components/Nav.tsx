@@ -26,7 +26,7 @@ const LONG_LOOM_TABS = [
 ];
 
 const TABS = ZEC_EDITION ? ZEC_TABS : LONG_LOOM_TABS;
-const LOGO = ZEC_EDITION ? "/brand/logo-on-dark.svg" : "/brand/logo.svg";
+const LOGO = ZEC_EDITION ? "/brand/logo-iris.svg" : "/brand/logo.svg";
 const Wallet = ZEC_EDITION ? WalletsButton : WalletButton;
 
 /** Desktop: sticky top bar. Phone (<768px): compact header. */

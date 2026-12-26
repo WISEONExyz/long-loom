@@ -13,7 +13,7 @@ export function LevelPill({ level }: { level: RiskLevel }) {
 
 const FLAG: Record<FlagStatus, { sym: string; label: string; bg: string; fg: string }> = {
   fail: { sym: "✕", label: "Red flag", bg: "#B3261E", fg: "#fff" },
-  warn: { sym: "!", label: "Warning", bg: "var(--gold-2)", fg: "var(--ink)" },
+  warn: { sym: "!", label: "Warning", bg: "var(--caution)", fg: "var(--ink)" },
   pass: { sym: "✓", label: "Passes", bg: "#1D7A3E", fg: "#fff" },
   unknown: { sym: "?", label: "Not enough data", bg: "var(--unknown)", fg: "var(--ink)" },
 };
