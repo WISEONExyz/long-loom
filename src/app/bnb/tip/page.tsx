@@ -4,7 +4,7 @@ import { zbEnabled } from "@/lib/zb/enabled";
 import { TipForm } from "./TipForm";
 
 export const metadata: Metadata = {
-  title: "Send a private tip · Dead Threads",
+  title: "Send a private tip",
   description: "Prove two BNB Chain tokens are linked. No name, no email, no BNB wallet.",
 };
 

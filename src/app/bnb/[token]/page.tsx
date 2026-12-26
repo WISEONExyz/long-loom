@@ -16,7 +16,7 @@ type Props = PageProps<"/bnb/[token]">;
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { token } = await params;
   const known = KNOWN_TOKENS.find((k) => k.token === findBnbAddress(token));
-  return { title: `${known?.name ?? "BNB token"} · Dead Threads`, robots: { index: false } };
+  return { title: `${known?.name ?? "BNB token"}`, robots: { index: false } };
 }
 
 export default function BnbTokenPage({ params }: Props) {

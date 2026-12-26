@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { ZEC_EDITION } from "@/lib/edition";
+import { APP_NAME, ZEC_EDITION } from "@/lib/edition";
 
 // Installable web app (icons from the Long Loom icon set: see ICONS-README.md).
 // share_target lets Android put Long Loom in the share sheet: share a message with a contract address
@@ -7,9 +7,9 @@ import { ZEC_EDITION } from "@/lib/edition";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "Long Loom",
-    short_name: "Long Loom",
-    description: ZEC_EDITION ? "Check a BNB Chain token, and send private tips paid in shielded ZEC. Data by Coingecko API." : "Check a Solana token before the group chat does. Data by Coingecko API.",
+    name: APP_NAME,
+    short_name: APP_NAME,
+    description: ZEC_EDITION ? "Send private tips about linked BNB Chain tokens and get paid in shielded ZEC. Data by Coingecko API." : "Check a Solana token before the group chat does. Data by Coingecko API.",
     start_url: "/",
     scope: "/",
     display: "standalone",
@@ -23,7 +23,8 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     shortcuts: [
-      { name: "Check a token", url: "/", icons: [{ src: "/icon-192.png", sizes: "192x192" }] },
+      ...(ZEC_EDITION ? [{ name: "Send a private tip", url: "/bnb/tip", icons: [{ src: "/icon-192.png", sizes: "192x192" }] }] : []),
+      { name: "Check a token", url: ZEC_EDITION ? "/bnb" : "/", icons: [{ src: "/icon-192.png", sizes: "192x192" }] },
       { name: "Watch list", url: "/watch", icons: [{ src: "/icon-192.png", sizes: "192x192" }] },
       { name: "Receipts", url: "/receipts", icons: [{ src: "/icon-192.png", sizes: "192x192" }] },
     ],

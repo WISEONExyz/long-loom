@@ -2,19 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { zbEnabled } from "@/lib/zb/enabled";
-import { ZecHome } from "@/components/ZecHome";
 import { ZEC_EDITION } from "@/lib/edition";
 import { BnbForm } from "./BnbForm";
 import { ClothAndTokens } from "./ClothAndTokens";
 
 export const metadata: Metadata = {
-  title: "Dead Threads: check a BNB token",
+  title: "Check a BNB token",
   description: "Paste a BNB Chain token. See if its pool is dead, and any proven money trail behind it.",
 };
 
 export default function BnbHome() {
   if (!zbEnabled()) notFound();
-  if (ZEC_EDITION) return <ZecHome />;
   return (
     <div className="stack" style={{ gap: 28 }}>
       <section className="grid" style={{ alignItems: "center" }}>
@@ -34,6 +32,7 @@ export default function BnbHome() {
       </section>
 
       <ClothAndTokens />
+      {ZEC_EDITION && <p className="muted">Checking a Solana token instead? <Link href="/solana">Use Long Loom&apos;s Solana check</Link>.</p>}
     </div>
   );
 }

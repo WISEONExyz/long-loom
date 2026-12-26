@@ -1,5 +1,6 @@
 "use client";
 
+import { APP_NAME } from "@/lib/edition";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -195,7 +196,7 @@ function Channels({ list, onChange }: { list: List | null; onChange: () => void 
   }
 
   const pushHint = {
-    unsupported: "This browser can't show alerts. On iPhone, add Long Loom to your home screen first (iOS 16.4+).",
+    unsupported: `This browser can't show alerts. On iPhone, add ${APP_NAME} to your home screen first (iOS 16.4+).`,
     unconfigured: "Browser alerts aren't set up on this server yet.",
     denied: "Notifications are blocked for this site. Allow them in your browser's site settings.",
     off: "Off",
@@ -210,7 +211,7 @@ function Channels({ list, onChange }: { list: List | null; onChange: () => void 
         <input type="checkbox" checked={push === "on"} disabled={busy || !(push === "on" || push === "off")}
           onChange={(e) => togglePush(e.target.checked)} />
       </label>
-      <p className="hint phone" style={{ margin: "4px 0 8px" }}>On iPhone, add Long Loom to your home screen first.</p>
+      <p className="hint phone" style={{ margin: "4px 0 8px" }}>On iPhone, add {APP_NAME} to your home screen first.</p>
       <div className="sw" style={{ borderTop: "1px solid rgb(var(--line) / .14)", paddingTop: 10, marginTop: 6 }}>
         <span><strong>Telegram</strong><br /><span className="hint">{list?.telegram ? "Connected" : "Not connected"}</span></span>
         {!list?.telegram && <button type="button" className="btn line small" onClick={connectTelegram}>Connect</button>}

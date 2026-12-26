@@ -3,17 +3,17 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
-import { IconBell, IconCheck, IconMe, IconPaste, IconReceipt, IconShield } from "./icons";
+import { IconBell, IconCheck, IconHome, IconMe, IconPaste, IconReceipt, IconShield } from "./icons";
 import { openPalette } from "./PastePalette";
-import { SOLANA_HOME, ZEC_EDITION } from "@/lib/edition";
+import { ZEC_EDITION } from "@/lib/edition";
 import { WalletsButton } from "./WalletsDialog";
 import { WalletButton } from "./WalletButton";
 
 const SOLANA_PATHS = ["/solana", "/oracle", "/copycats", "/watch", "/receipts", "/cloth", "/caller", "/scan"];
 const ZEC_TABS = [
-  { href: "/", label: "Check a token", phone: "Check", icon: IconCheck, match: (p: string) => p === "/" || (p.startsWith("/bnb") && !p.startsWith("/bnb/tip")) },
+  { href: "/", label: "Home", phone: "Home", icon: IconHome, match: (p: string) => p === "/" },
   { href: "/bnb/tip", label: "Send a tip", phone: "Tip", icon: IconShield, match: (p: string) => p.startsWith("/bnb/tip") },
-  { href: SOLANA_HOME, label: "Solana", phone: "Solana", icon: IconReceipt, match: (p: string) => SOLANA_PATHS.some((s) => p.startsWith(s)) },
+  { href: "/bnb", label: "Check a token", phone: "Check", icon: IconCheck, match: (p: string) => (p.startsWith("/bnb") && !p.startsWith("/bnb/tip")) || SOLANA_PATHS.some((s) => p.startsWith(s)) },
   { href: "/account", label: "Wallets", phone: "Wallets", icon: IconMe, match: (p: string) => p.startsWith("/account") },
 ];
 
@@ -26,8 +26,21 @@ const LONG_LOOM_TABS = [
 ];
 
 const TABS = ZEC_EDITION ? ZEC_TABS : LONG_LOOM_TABS;
-const LOGO = ZEC_EDITION ? "/brand/logo-iris.svg" : "/brand/logo.svg";
 const Wallet = ZEC_EDITION ? WalletsButton : WalletButton;
+
+function Brand({ height }: { height: number }) {
+  return ZEC_EDITION ? (
+    <Link className="brand zbrand" href="/" aria-label="Dead Threads, home" style={{ fontSize: height * 0.58 }}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- SVG mark */}
+      <img src="/brand/mark-iris.svg" alt="" height={height} width={height} />Dead Threads
+    </Link>
+  ) : (
+    <Link className="brand" href="/" aria-label="Long Loom, home">
+      {/* eslint-disable-next-line @next/next/no-img-element -- SVG wordmark */}
+      <img src="/brand/logo.svg" alt="Long Loom" height={height} width={Math.round(height * 4.71)} />
+    </Link>
+  );
+}
 
 /** Desktop: sticky top bar. Phone (<768px): compact header. */
 export function TopBar() {
@@ -35,7 +48,7 @@ export function TopBar() {
     <>
       <header className="dnav">
         <nav aria-label="Main">
-          <Link className="brand" href="/" aria-label="Long Loom, home">{/* eslint-disable-next-line @next/next/no-img-element -- SVG wordmark */}<img src={LOGO} alt="Long Loom" height={36} width={170} /></Link>
+          <Brand height={36} />
           <div style={{ display: "flex", gap: 4, flex: 1 }}>
             <Suspense fallback={<TopLinks path="" />}><TopLinksLive /></Suspense>
           </div>
@@ -48,7 +61,7 @@ export function TopBar() {
       </header>
       <div className="mtop" style={{ position: "sticky", top: 0, zIndex: 20 }}>
         <div className="mbar" style={{ padding: "0 16px", minHeight: 56, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-          <Link className="brand" href="/" aria-label="Long Loom, home">{/* eslint-disable-next-line @next/next/no-img-element -- SVG wordmark */}<img src={LOGO} alt="Long Loom" height={30} width={141} /></Link>
+          <Brand height={30} />
           <Wallet compact />
         </div>
       </div>

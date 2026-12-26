@@ -211,6 +211,12 @@ label.btn:has(input:focus-visible) { outline: 3px solid #1E4A93; outline-offset:
 [data-edition="zec"] :is(button, a, input, textarea, summary, [tabindex]):focus-visible { outline-color: #7848C0; }
 [data-edition="zec"] :is(.dark, .zhero-text) :focus-visible { outline-color: #F6F2FF; }
 
+.zbrand { display: inline-flex; align-items: center; gap: 9px; font-weight: 700; letter-spacing: -.03em; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.zhero .btn.line { background: transparent; color: var(--card); border-color: rgb(var(--card-rgb) / .45); }
+.zlist { margin: 12px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 9px; font-size: 15px; }
+.zlist li { display: flex; gap: 10px; align-items: baseline; }
+.zlist li::before { content: ""; flex: none; width: 9px; height: 9px; transform: rotate(45deg); border: 2px solid var(--gold-2); }
+.zlist.shielded li::before { background: #3DDC97; border-color: #3DDC97; }
 .zhero { position: relative; overflow: hidden; border-radius: 20px; background: var(--ink); color: var(--card); }
 .zhero-in { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px; align-items: center; padding: 56px 40px 44px; }
 .zhero .card { color: var(--ink); }

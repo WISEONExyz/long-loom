@@ -4,7 +4,7 @@ import { useWallet } from "@solana/wallet-adapter-react";
 import { useWalletModal } from "@solana/wallet-adapter-react-ui";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ZEC_EDITION } from "@/lib/edition";
+import { APP_NAME, ZEC_EDITION } from "@/lib/edition";
 import { InstallCard } from "./Pwa";
 import { NoirAccount } from "./WalletsDialog";
 
@@ -59,11 +59,11 @@ export function AccountView() {
       </section>
 
       <section className="card c5 stack" aria-labelledby="safe-title">
-        <h2 id="safe-title" className="h3">What Long Loom asks your wallet</h2>
+        <h2 id="safe-title" className="h3">What {APP_NAME} asks your wallet</h2>
         <ul className="flags">
           <li><span className="ic" aria-hidden="true" style={{ background: "#1D7A3E", color: "#fff" }}>✓</span><span>To sign plain-text messages that start <strong>“Long Loom seal”</strong> or <strong>“Long Loom witness”</strong>{ZEC_EDITION && ", in your Solana wallet"}.</span></li>
           {ZEC_EDITION && <li>{OK}<span>To pay a <strong>0.01 TAZ</strong> test deposit in Noir, only when you send a tip.</span></li>}
-          <li><span className="ic" aria-hidden="true" style={{ background: "#B3261E", color: "#fff" }}>✕</span><span>{ZEC_EDITION ? "Never anything else: no other payment, no transaction and no token approval." : "Never a transaction, a payment or a token approval."} If a site calling itself Long Loom asks for one, it isn&apos;t us.</span></li>
+          <li><span className="ic" aria-hidden="true" style={{ background: "#B3261E", color: "#fff" }}>✕</span><span>{ZEC_EDITION ? "Never anything else: no other payment, no transaction and no token approval." : "Never a transaction, a payment or a token approval."} If a site calling itself {APP_NAME} asks for one, it isn&apos;t us.</span></li>
           <li><span className="ic" aria-hidden="true" style={{ background: "var(--sand)" }}>◎</span><span>Seals are minted on <strong>Solana devnet</strong>. Long Loom pays the fee.</span></li>
         </ul>
       </section>

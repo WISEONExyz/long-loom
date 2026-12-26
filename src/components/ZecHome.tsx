@@ -4,32 +4,37 @@ import { ClothAndTokens } from "@/app/bnb/ClothAndTokens";
 import { InstallCard } from "./Pwa";
 
 const STEPS = [
-  { title: "Check it on BNB Chain", body: "Paste a token. We read its pools, its trades and the wallets that launched it, and link every transaction so you can check for yourself." },
-  { title: "Prove a link", body: "Know two tokens with the same money behind them? Paste the BNB transactions. We check them first, and that part is free." },
-  { title: "Get paid in shielded ZEC", body: "Pay a 0.01 TAZ deposit from Noir. Once your proof is on the record, the deposit comes back with a reward. The Zcash chain hides who paid and how much." },
+  { title: "Prove the link", body: "Paste two BNB Chain tokens and the transactions that connect them. We check the proof first, and that part is free." },
+  { title: "Pay a shielded deposit", body: "Send 0.01 TAZ from the Noir wallet. Your claim code and refund address travel in the encrypted note, not on BNB Chain." },
+  { title: "Get paid in shielded ZEC", body: "Once your proof is on the public record, the deposit comes back with a reward, sent to your shielded address." },
 ];
 
-/** Home page of the BNB Chain × Zcash edition. */
+/** Home page: private tips, paid in shielded ZEC. */
 export function ZecHome() {
   return (
     <div className="stack" style={{ gap: 28 }}>
       <section className="zhero in">
         <div className="zhero-in">
           <div className="zhero-text">
-            <h1 className="disp h1">Follow the money.<br />Prove it privately.</h1>
+            <h1 className="disp h1">Prove it privately.<br />Get paid in ZEC.</h1>
             <p style={{ marginTop: 16, fontSize: 18, maxWidth: 540 }}>
-              Dead Threads follows the money behind BNB Chain tokens. Spot two that are linked, send the proof, and get paid in shielded ZEC.
+              Know two BNB Chain tokens with the same money behind them? Send the proof and get paid in shielded ZEC. Zcash hides who paid and how much, so your tip is harder to link to you.
             </p>
-            <p style={{ marginTop: 12, fontSize: 15, fontWeight: 600 }}>Payments use test coins for now.</p>
+            <div className="row" style={{ marginTop: 22, gap: 12 }}>
+              <Link href="/bnb/tip" prefetch={false} className="btn gold">Send a private tip</Link>
+              <a href="#why-zcash" className="btn line">Why Zcash?</a>
+            </div>
+            <p style={{ marginTop: 16, fontSize: 15, fontWeight: 600 }}>Payments use test coins for now.</p>
           </div>
-          <div className="card"><BnbForm /></div>
+          <div className="card stack" style={{ gap: 12 }}>
+            <h2 className="h3">Check a token first</h2>
+            <BnbForm />
+          </div>
         </div>
         <div className="zends"><span>Public on BNB Chain</span><span className="shield">Shielded on Zcash</span></div>
         <div className="desk"><Weave cols={30} /></div>
         <div className="phone"><Weave cols={14} /></div>
       </section>
-
-      <InstallCard />
 
       <ol className="grid zsteps" aria-label="How it works">
         {STEPS.map((s, i) => (
@@ -41,10 +46,31 @@ export function ZecHome() {
         ))}
       </ol>
 
-      <section className="card dark row between">
-        <div><h2 className="h3">Know two tokens that are linked?</h2><p className="muted" style={{ marginTop: 6 }}>No name, no email and no BNB wallet. Test coins only.</p></div>
-        <Link href="/bnb/tip" prefetch={false} className="btn gold">Send a private tip</Link>
+      <section className="stack" id="why-zcash" aria-labelledby="why-title" style={{ scrollMarginTop: 84 }}>
+        <h2 id="why-title" className="disp h2">Why Zcash?</h2>
+        <p className="muted" style={{ maxWidth: 720 }}>A new BNB wallet needs BNB for fees, and whoever sent that BNB can lead back to you. A shielded Zcash payment doesn&apos;t show who paid, and you never need a BNB wallet.</p>
+        <div className="grid">
+          <div className="card c6">
+            <h3 className="h3">Public on BNB Chain</h3>
+            <ul className="zlist">
+              <li>The two tokens</li>
+              <li>The BNB transactions that link them</li>
+              <li>The record that the link is proven</li>
+            </ul>
+          </div>
+          <div className="card dark c6">
+            <h3 className="h3">Shielded on Zcash</h3>
+            <ul className="zlist shielded">
+              <li>Who paid the deposit</li>
+              <li>How much moved, both ways</li>
+              <li>Your claim code and refund address</li>
+            </ul>
+          </div>
+        </div>
+        <p className="hint">Our server can read deposits and their notes with a viewing key. That key can&apos;t spend anything.</p>
       </section>
+
+      <InstallCard />
 
       <ClothAndTokens />
     </div>

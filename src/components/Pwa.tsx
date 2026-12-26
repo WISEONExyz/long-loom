@@ -1,5 +1,6 @@
 "use client";
 
+import { APP_NAME } from "@/lib/edition";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
 const BUILD = process.env.NEXT_PUBLIC_BUILD_ID ?? "dev";
@@ -38,7 +39,7 @@ export function ServiceWorker() {
   if (!stale) return null;
   return (
     <div role="status" className="updatebar">
-      <span>A new version of Long Loom is ready.</span>
+      <span>A new version of {APP_NAME} is ready.</span>
       <button type="button" className="btn gold small" onClick={() => window.location.reload()}>Refresh</button>
     </div>
   );
@@ -81,13 +82,13 @@ export function InstallCard({ compact = false }: { compact?: boolean }) {
   }
 
   return (
-    <aside className="card phonef in" aria-label="Install Long Loom" style={{ marginTop: 14, gap: 14, alignItems: "center", padding: compact ? 14 : 18 }}>
+    <aside className="card phonef in" aria-label={`Install ${APP_NAME}`} style={{ marginTop: 14, gap: 14, alignItems: "center", padding: compact ? 14 : 18 }}>
       {/* eslint-disable-next-line @next/next/no-img-element -- static app icon */}
       <img src="/icon-192.png" alt="" width={48} height={48} style={{ borderRadius: 12, flex: "none" }} />
       <div style={{ flex: 1, minWidth: 0 }}>
-        <p style={{ fontWeight: 700 }}>Add Long Loom to your home screen</p>
+        <p style={{ fontWeight: 700 }}>Add {APP_NAME} to your home screen</p>
         {m === "android" ? (
-          <p className="hint">Then share any message with a contract address straight to Long Loom.</p>
+          <p className="hint">Then share any message with a contract address straight to {APP_NAME}.</p>
         ) : (
           <p className="hint">Tap <strong>Share</strong> <span aria-hidden="true">⎋</span> then <strong>Add to Home Screen</strong>. Needed for alerts on iPhone (iOS 16.4+).</p>
         )}
