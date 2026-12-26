@@ -157,7 +157,7 @@ Built for the BNB Chain Privacy Hackathon, track *Shielded Labs x NoirWallet: Br
 
 > **Test coins only.** Token data is read from BNB **mainnet**. Every payment is on **Zcash testnet** and every record on **BSC testnet**. TAZ and test BNB have no value.
 >
-> **Status:** the pages are live at <https://long-loom.vercel.app/bnb>. The contract isn't on BSC testnet yet, so tips can be sent but not published, and none has gone from form to payout with real testnet coins.
+> **Status:** the pages are live at <https://long-loom.vercel.app/bnb>. The contract is on BSC testnet at [`0x7016c05a055C99dCAd4ba8F9d40a2EAC323A0BD4`](https://testnet.bscscan.com/address/0x7016c05a055C99dCAd4ba8F9d40a2EAC323A0BD4). No tip has gone from form to payout with real testnet coins yet.
 
 ![The cloth: five strips, two of them dark and joined by a red line](docs/dead-threads-cloth.png)
 
@@ -225,7 +225,7 @@ These come on top of the settings above. None of them is needed to run Long Loom
    forge create TipRegistry.sol:TipRegistry --rpc-url https://bsc-testnet-rpc.publicnode.com \
      --interactive --broadcast --constructor-args <owner address> <operator address>
    ```
-3. **Hourly job:** on the hour, call `GET /api/bnb/cron/batch` with `Authorization: Bearer $ZB_WATCHER_SECRET`. It finds deposits every time, and publishes only after 00:00 and 12:00 UTC.
+3. **Hourly job:** on Vercel, `vercel.json` already schedules it; just set `CRON_SECRET`. Elsewhere, call `GET /api/bnb/cron/batch` on the hour with `Authorization: Bearer $ZB_WATCHER_SECRET`. It finds deposits every time, and publishes only after 00:00 and 12:00 UTC.
 4. **Payouts:** `/bnb/admin` lists what's owed. Pay from Noir, then paste the transaction ID. "Demo: publish a batch now" skips the wait.
 
 ### Tests

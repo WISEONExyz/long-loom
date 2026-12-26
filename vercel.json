@@ -1,0 +1,6 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "dead-threads-batch": { "schedule": "0 * * * *", "path": "/api/bnb/cron/batch", "requestMethod": "GET" }
+  }
+}

@@ -4,11 +4,18 @@ import { runBatch } from "@/lib/zb/batchServer";
 
 export const maxDuration = 60;
 
-// Publishes queued tips to BSC testnet. Call it every hour, on the hour; it only publishes at batch time.
-//   GET /api/bnb/cron/batch   with   Authorization: Bearer $ZB_WATCHER_SECRET
+// Publishes queued tips to BSC testnet. Vercel calls it every hour (vercel.json); it only publishes at batch time.
+//   GET /api/bnb/cron/batch   with   Authorization: Bearer $ZB_WATCHER_SECRET, or $CRON_SECRET, which is what Vercel sends
+function allowed(req: Request) {
+  const got = Buffer.from(req.headers.get("authorization") ?? "");
+  return [process.env.ZB_WATCHER_SECRET, process.env.CRON_SECRET].some((secret) => {
+    const want = Buffer.from(`Bearer ${secret}`);
+    return !!secret && got.length === want.length && timingSafeEqual(got, want);
+  });
+}
+
 export async function GET(req: Request) {
-  const secret = process.env.ZB_WATCHER_SECRET, got = Buffer.from(req.headers.get("authorization") ?? ""), want = Buffer.from(`Bearer ${secret}`);
-  if (!secret || got.length !== want.length || !timingSafeEqual(got, want)) return Response.json({ error: "Unauthorized" }, { status: 401 });
+  if (!allowed(req)) return Response.json({ error: "Unauthorized" }, { status: 401 });
   // Deposits first, so payments from closed pages are found too. If that fails, tips already queued still go out.
   const deposits = await scanDeposits(true).catch((e) => { console.error("deposit scan failed", (e as Error).message); return null; });
   try { return Response.json({ deposits, batch: await runBatch("scheduled") }, { status: deposits ? 200 : 500 }); } catch (e) {
